@@ -4,7 +4,7 @@ Webhook 回调（ed25519 验签 / op=13 回执）+ 可选 WS 长连接，收到�
 
 - 版本：2.0.0
 - 适配版本：5（引擎词库 API 代次；不一致会提示更新库或引擎）
-- 地址：`github.com/cjxpj/nebula-QQ官方机器人`
+- 地址：`github.com/cjxpj/nebula-qq`
 
 ## 引入
 
