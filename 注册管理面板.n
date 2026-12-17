@@ -63,9 +63,11 @@ $引入 @/数据结构$
 Q:new $QQ协议 %节%$
 忽:$Q.设置沙箱 true$
 忽:$Q.取沙箱$
-qq当前节:%节%
-qq场景:%场%
-qq目标:%标%
+qq状态:@{
+    当前节::%节%
+    场景::%场%
+    目标::%标%
+}
 忽:$上下文存 消息ID::%节% %本%$
 $事件ID存 %节% $
 S:$创建执行$
@@ -133,7 +135,7 @@ i3:0
 条件循环:%i3%<%长3%
     路2:$JSON解析 %件表% %i3%$
     i3+:1
-    qq当前词库:%路2%
+    qq状态.当前词库:%路2%
     返:$S.执行文件 %路2% %触%$
     出:$返.结果$
     出:$替换 %出% \\r "\n"$
@@ -324,4 +326,257 @@ kgsQ:new $QQ协议 %kgs节%$
 $kgsQ.词库开关写 %kgs目% %kgs件% %kgs开%$
 @QQ面板响应{
     status::ok
+}
+
+// 面板 qq_group_list：列出各账号已记录的群聊及启用状态。
+[函数]群列表
+kgl节表:$配置节 %配置文件% QQ$
+kgl长:$JSON长度 %kgl节表%$
+kgl上:$计算 %kgl长%$
+kgl段列:[]
+循环:kgli=%kgl上%
+    kgl节:$JSON解析 %kgl节表% %kgli%$
+    kgl目:$读配置 %配置文件% %kgl节%.词库$
+    如果:%kgl目%!=
+        kglQ:new $QQ协议 %kgl节%$
+        kgl表:$kglQ.群开关读 %kgl目%$
+        kgl键表:$JSON全部键 %kgl表%$
+        kgl键长:$JSON长度 %kgl键表%$
+        kgl键上:$计算 %kgl键长%$
+        kgl群列:[]
+        循环:kglj=%kgl键上%
+            kgl群:$JSON解析 %kgl键表% %kglj%$
+            kgl启:$kglQ.群启用 %kgl表% %kgl群%$
+            kgl群列+:@QQ群项{
+                id::%kgl群%
+                enabled:%kgl启%
+            }
+        结束
+        kgl段列+:@QQ群分组{
+            section::%kgl节%
+            dic::%kgl目%
+            groups:%kgl群列%
+        }
+    如果尾
+结束
+@QQ群列表{
+    sections:%kgl段列%
+}
+
+// 面板 qq_group_toggle：启用 / 关闭账号下的指定群，落盘后运行期即时生效。
+[函数]群开关
+kgg数:%接口数据%
+kgg节:$去除左右 %kgg数.section%$
+kgg群:$去除左右 %kgg数.group%$
+如果:%kgg节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%kgg群%==
+    返回 @QQ面板错误{
+        error::群号不能为空
+    }
+如果尾
+kgg节表:$配置节 %配置文件% QQ$
+kgg长:$JSON长度 %kgg节表%$
+kgg上:$计算 %kgg长%$
+kgg有节:false
+循环:kggi=%kgg上%
+    kgg名:$JSON解析 %kgg节表% %kggi%$
+    如果:%kgg名%==%kgg节%
+        kgg有节:true
+    如果尾
+结束
+如果:%kgg有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kgg节%
+    }
+如果尾
+kgg目:$读配置 %配置文件% %kgg节%.词库$
+如果:%kgg目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+kggQ:new $QQ协议 %kgg节%$
+kgg表:$kggQ.群开关读 %kgg目%$
+kgg有群:$JSON存在 %kgg表% %kgg群%$
+如果:%kgg有群%!=true
+    返回 @QQ面板错误{
+        error::群不存在：%kgg群%
+    }
+如果尾
+kgg开:false
+如果:%kgg数.enabled%==true
+    kgg开:true
+如果尾
+$kggQ.群开关写 %kgg目% %kgg群% %kgg开%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_group_toggle_all：一键启用 / 关闭账号下的全部群。
+[函数]群开关全部
+kga数:%接口数据%
+kga节:$去除左右 %kga数.section%$
+如果:%kga节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+kga节表:$配置节 %配置文件% QQ$
+kga长:$JSON长度 %kga节表%$
+kga上:$计算 %kga长%$
+kga有节:false
+循环:kgai=%kga上%
+    kga名:$JSON解析 %kga节表% %kgai%$
+    如果:%kga名%==%kga节%
+        kga有节:true
+    如果尾
+结束
+如果:%kga有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kga节%
+    }
+如果尾
+kga目:$读配置 %配置文件% %kga节%.词库$
+如果:%kga目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+kga开:false
+如果:%kga数.enabled%==true
+    kga开:true
+如果尾
+kgaQ:new $QQ协议 %kga节%$
+$kgaQ.群开关全写 %kga目% %kga开%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_qr_create：向 QQ 开放平台申请扫码绑定任务并生成二维码矩阵。
+[函数]扫码创建
+qrk密:$随机字节 32$
+qrk键:$B64编码 %qrk密%$
+qrk体:@QQ扫码密钥{
+    key::%qrk键%
+}
+qrk头:{"Content-Type":"application/json"}
+qrk果:$!访问POST https://q.qq.com/lite/create_bind_task %qrk体% %qrk头%$
+如果:%报错%!=
+    返回 @QQ面板错误{
+        error::获取二维码失败：%报错.信息%
+    }
+如果尾
+qrk码:%qrk果.retcode%
+qrk错文:%qrk果.msg%
+如果:%qrk错文%==
+    qrk错文:%qrk果.message%
+如果尾
+如果:%qrk码%!=&&%qrk码%!=0
+    如果:%qrk错文%==
+        qrk错文:QQ 机器人绑定接口返回失败
+    如果尾
+    返回 @QQ面板错误{
+        error::%qrk错文%
+    }
+如果尾
+qrk任:%qrk果.data.task_id%
+如果:%qrk任%==
+    返回 @QQ面板错误{
+        error::QQ 机器人绑定任务响应缺少 task_id
+    }
+如果尾
+qrk任编:$URL编码 %qrk任%$
+qrk址:https://q.qq.com/qqbot/openclaw/connect.html?task_id=%qrk任编%&_wv=2
+qrk矩:$!二维码矩阵 %qrk址% M$
+如果:%报错%!=
+    返回 @QQ面板错误{
+        error::生成二维码失败：%报错.信息%
+    }
+如果尾
+@QQ扫码任务{
+    task_id::%qrk任%
+    bind_key::%qrk键%
+    qrcode::%qrk址%
+    matrix:%qrk矩%
+    interval:2000
+}
+
+// 面板 qq_qr_poll：轮询扫码绑定结果，成功后解密并返回 AppID / 密钥。
+[函数]扫码轮询
+qrp数:%接口数据%
+qrp任:$去除左右 %qrp数.task_id%$
+如果:%qrp任%==
+    返回 @QQ面板错误{
+        error::task_id 不能为空
+    }
+如果尾
+qrp键:$去除左右 %qrp数.bind_key%$
+如果:%qrp键%==
+    返回 @QQ面板错误{
+        error::bind_key 不能为空
+    }
+如果尾
+qrp体:@QQ扫码轮询{
+    task_id::%qrp任%
+}
+qrp头:{"Content-Type":"application/json"}
+qrp果:$!访问POST https://q.qq.com/lite/poll_bind_result %qrp体% %qrp头%$
+如果:%报错%!=
+    返回 @QQ面板错误{
+        error::查询扫码结果失败：%报错.信息%
+    }
+如果尾
+qrp码:%qrp果.retcode%
+qrp错文:%qrp果.msg%
+如果:%qrp错文%==
+    qrp错文:%qrp果.message%
+如果尾
+如果:%qrp码%!=&&%qrp码%!=0
+    如果:%qrp错文%==
+        qrp错文:QQ 机器人绑定接口返回失败
+    如果尾
+    返回 @QQ面板错误{
+        error::%qrp错文%
+    }
+如果尾
+qrp状:%qrp果.data.status%
+如果:%qrp状%==
+    qrp状:0
+如果尾
+如果:%qrp状%==3
+    返回 @QQ扫码结果{
+        state::expired
+    }
+如果尾
+如果:%qrp状%!=2
+    返回 @QQ扫码结果{
+        state::pending
+    }
+如果尾
+qrp号:$去除左右 %qrp果.data.bot_appid%$
+qrp密:%qrp果.data.bot_encrypt_secret%
+如果:%qrp号%==||%qrp密%==
+    返回 @QQ面板错误{
+        error::扫码成功但未返回完整 QQ 机器人凭证
+    }
+如果尾
+try=qrp解错:
+    qrp密原:$B64解码 %qrp密%$
+    qrp密hex:$编码 十六进制 %qrp密原%$
+    qrp钥原:$B64解码 %qrp键%$
+    qrp明:$AES_GCM解密 %qrp钥原% %qrp密hex%$
+结束
+如果:%qrp解错%!=
+    返回 @QQ面板错误{
+        error::解密 QQ 机器人凭证失败：%qrp解错.信息%
+    }
+如果尾
+@QQ扫码结果{
+    state::created
+    appid::%qrp号%
+    secret::%qrp明%
 }

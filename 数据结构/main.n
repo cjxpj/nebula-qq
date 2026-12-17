@@ -116,6 +116,21 @@ files=?
 [JSON]QQ词库列表
 groups=?
 
+// 群项：机器人记录到的一个群及启用状态。
+[JSON]QQ群项
+id=?
+enabled=?
+
+// 群分组：账号节与已记录的群清单。
+[JSON]QQ群分组
+section=?
+dic=?
+groups=?
+
+// 群列表：面板群列表标签页的账号群清单。
+[JSON]QQ群列表
+sections=?
+
 // 面板错误：业务校验失败时的统一回执。
 [JSON]QQ面板错误
 status=文本:error
@@ -254,6 +269,30 @@ qq当前节=?
 申请ID=?
 申请问题=?
 功能ID=?
+
+// 扫码绑定任务请求：向开放平台申请绑定二维码。
+[JSON]QQ扫码密钥
+key=?
+
+// 扫码绑定轮询请求：查询绑定结果。
+[JSON]QQ扫码轮询
+task_id=?
+
+// 扫码任务响应：面板「扫码一键添加」返回的二维码与轮询间隔（毫秒）。
+[JSON]QQ扫码任务
+status=文本:ok
+task_id=?
+bind_key=?
+qrcode=?
+matrix=?
+interval=?
+
+// 扫码轮询响应：pending / created / expired 及解密后的凭据。
+[JSON]QQ扫码结果
+status=文本:ok
+state=?
+appid=?
+secret=?
 
 // 动态表：状态 / 临时映射，键在运行期任意扩展。
 [JSON]QQ动态表

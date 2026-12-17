@@ -35,12 +35,26 @@
   .tab{padding:7px 16px;border:0;border-radius:8px;background:transparent;color:var(--nb-muted);font:inherit;font-weight:500;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
   .tab:hover{color:var(--nb-fg)}
   .tab.active{background:var(--nb-bg);color:var(--nb-accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .dlg-tabs{display:none;gap:4px;padding:4px;margin-bottom:16px;border-radius:11px;background:var(--nb-fill);width:fit-content}
+  .dlg-tabs.show{display:flex}
+  .dtab{padding:6px 14px;border:0;border-radius:8px;background:transparent;color:var(--nb-muted);font:inherit;font-weight:500;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+  .dtab:hover{color:var(--nb-fg)}
+  .dtab.active{background:var(--nb-bg);color:var(--nb-accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .qr-pane{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 2px;text-align:center}
+  .qr-box{width:232px;max-width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:12px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 28px -20px rgba(0,0,0,.35);position:relative}
+  .qr-box canvas{display:none;width:100%;height:100%;image-rendering:pixelated;border-radius:4px}
+  .qr-empty{font-size:12.5px;line-height:1.7;color:#6b7280;padding:0 18px}
+  .qr-status{font-size:12.5px;min-height:20px;color:var(--nb-muted)}
+  .qr-status.ok{color:var(--nb-success)}
+  .qr-status.err{color:var(--nb-danger)}
+  .qr-actions{display:flex;gap:10px}
   .dic-wrap{flex:1;display:flex;flex-direction:column;gap:14px}
   .dic-group{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:14px;background:var(--nb-bg);box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 26px -22px rgba(0,0,0,.25);animation:rise .45s cubic-bezier(.22,1,.36,1) both}
   .dic-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .dic-acc{font-weight:600}
   .dic-path{font-size:12px;color:var(--nb-muted);font-family:ui-monospace,Consolas,monospace;word-break:break-all}
   .dic-count{margin-left:auto;font-size:12px;color:var(--nb-muted);padding:2px 9px;border-radius:10px;background:var(--nb-fill)}
+  .dic-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .dic-items{display:flex;flex-direction:column}
   .dic-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--nb-border)}
   .dic-item:first-child{border-top:0}
@@ -110,6 +124,7 @@
     <div class="tabs">
       <button class="tab active" type="button" data-tab="bots">机器人</button>
       <button class="tab" type="button" data-tab="dics">词库</button>
+      <button class="tab" type="button" data-tab="groups">群列表</button>
     </div>
     <div class="tools">
       <button id="refresh" class="btn" type="button">
@@ -121,32 +136,49 @@
   </div>
   <div id="list" class="list"></div>
   <div id="dicView" class="dic-wrap" style="display:none"></div>
+  <div id="groupView" class="dic-wrap" style="display:none"></div>
 </div>
 <div id="mask" class="mask">
   <div class="dialog">
     <h3 id="dlgTitle">编辑配置</h3>
-    <div class="sec-title">基础信息</div>
-    <div class="grid">
-      <div class="field full"><label>备注名</label><input id="f_remark" type="text" placeholder="可选，留空时显示 APPID，上线后显示机器人名字"></div>
+    <div id="modeTabs" class="dlg-tabs">
+      <button class="dtab active" type="button" data-mode="manual">手动填写</button>
+      <button class="dtab" type="button" data-mode="qr">扫码一键添加</button>
     </div>
-    <div class="sec-title">连接配置</div>
-    <div class="grid">
-      <div class="field"><label>APPID</label><input id="f_appid" type="text" placeholder="请输入 APPID"></div>
-      <div class="field"><label>密钥</label><input id="f_secret" type="password" placeholder="请输入密钥" autocomplete="off"></div>
-      <div class="field"><label>词库</label><input id="f_dic" type="text" placeholder="例如 private/bot/qq"></div>
-      <div class="field"><label>访问路径</label><input id="f_path" type="text" placeholder="例如 qq-bot"></div>
+    <div id="manualPane">
+      <div class="sec-title">基础信息</div>
+      <div class="grid">
+        <div class="field full"><label>备注名</label><input id="f_remark" type="text" placeholder="可选，留空时显示 APPID，上线后显示机器人名字"></div>
+      </div>
+      <div class="sec-title">连接配置</div>
+      <div class="grid">
+        <div class="field"><label>APPID</label><input id="f_appid" type="text" placeholder="请输入 APPID"></div>
+        <div class="field"><label>密钥</label><input id="f_secret" type="password" placeholder="请输入密钥" autocomplete="off"></div>
+        <div class="field"><label>词库</label><input id="f_dic" type="text" placeholder="例如 private/bot/qq"></div>
+        <div class="field"><label>访问路径</label><input id="f_path" type="text" placeholder="例如 qq-bot"></div>
+      </div>
+      <div class="sec-title">高级设置</div>
+      <div class="grid">
+        <div class="field"><label>Robot 变量</label><input id="f_robot" type="text" placeholder="%robot%，union_openid 取不到时使用"></div>
+        <div class="field"><label>监听码</label><input id="f_intents" type="number" placeholder="0 = 自动探测公域/私域"><div class="hint">0 = 自动探测（先公域后私域）；公域默认 1073741825，私域默认 513</div></div>
+      </div>
+      <div class="sec-title">功能开关</div>
+      <div class="switches">
+        <div class="field"><label>调试打印</label><div class="ctrl"><label class="sw"><input id="f_debug" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="field"><label>全量艾特兼容</label><div class="ctrl"><label class="sw"><input id="f_at" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="field"><label>过滤空格斜杠</label><div class="ctrl"><label class="sw"><input id="f_slash" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="field"><label>WebSocket</label><div class="ctrl"><label class="sw"><input id="f_ws" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+      </div>
     </div>
-    <div class="sec-title">高级设置</div>
-    <div class="grid">
-      <div class="field"><label>Robot 变量</label><input id="f_robot" type="text" placeholder="%robot%，union_openid 取不到时使用"></div>
-      <div class="field"><label>监听码</label><input id="f_intents" type="number" placeholder="0 = 自动探测公域/私域"><div class="hint">0 = 自动探测（先公域后私域）；公域默认 1073741825，私域默认 513</div></div>
-    </div>
-    <div class="sec-title">功能开关</div>
-    <div class="switches">
-      <div class="field"><label>调试打印</label><div class="ctrl"><label class="sw"><input id="f_debug" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
-      <div class="field"><label>全量艾特兼容</label><div class="ctrl"><label class="sw"><input id="f_at" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
-      <div class="field"><label>过滤空格斜杠</label><div class="ctrl"><label class="sw"><input id="f_slash" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
-      <div class="field"><label>WebSocket</label><div class="ctrl"><label class="sw"><input id="f_ws" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+    <div id="qrPane" class="qr-pane" style="display:none">
+      <div class="qr-box">
+        <canvas id="qrCanvas"></canvas>
+        <div id="qrPlaceholder" class="qr-empty">正在获取二维码…</div>
+      </div>
+      <div id="qrStatus" class="qr-status">使用手机 QQ 扫码并确认，确认后自动添加机器人</div>
+      <div class="qr-actions">
+        <button id="qrRefresh" class="btn small" type="button">重新获取二维码</button>
+      </div>
     </div>
     <div class="dialog-foot">
       <button id="cancel" class="btn" type="button">取消</button>
@@ -193,6 +225,11 @@
   let dicGroups = []
   let dicLoading = false
   let dicLoadFailed = false
+  let groupSections = []
+  let groupLoading = false
+  let groupLoadFailed = false
+  let qrSeq = 0
+  let qrTimer = null
   function render() {
     const list = $('list')
     if (loadFailed) {
@@ -283,13 +320,70 @@
       $('refresh').classList.remove('loading')
     }
   }
+  function renderGroups() {
+    const box = $('groupView')
+    if (groupLoadFailed) {
+      box.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span>群列表加载失败，请检查后端服务是否正常运行</span></div>'
+      return
+    }
+    if (!groupSections.length) {
+      box.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/></svg><span>还没有配置词库的机器人，先在机器人配置里填写「词库」目录</span></div>'
+      return
+    }
+    box.innerHTML = groupSections.map((g, gi) => {
+      const groups = g.groups || []
+      const rows = groups.length
+        ? groups.map((item, fi) => {
+          const on = item.enabled === true || item.enabled === 'true'
+          const delay = Math.min(gi * 2 + fi, 10) * 35 + 40
+          return `<div class="dic-item ${on ? '' : 'off'}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
+            <span class="dic-name" title="${esc(item.id)}">${esc(item.id)}</span>
+            <span class="dic-state">${on ? '启用' : '关闭'}</span>
+            <label class="sw"><input type="checkbox" data-act="group" data-section="${esc(g.section)}" data-group="${esc(item.id)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+          </div>`
+        }).join('')
+        : '<div class="dic-note">还没有记录到群聊，机器人收到群消息后会自动出现在这里</div>'
+      return `<div class="dic-group" style="animation-delay:${Math.min(gi, 6) * 45}ms">
+        <div class="dic-head">
+          <span class="dic-acc">${esc(dicTitle(g.section))}</span>
+          <span class="dic-path">${esc(g.dic || '')}</span>
+          <span class="dic-count">${groups.length} 个群</span>
+          <span class="dic-actions">
+            <button class="btn small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="true" ${groups.length ? '' : 'disabled'}>一键启用</button>
+            <button class="btn small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="false" ${groups.length ? '' : 'disabled'}>一键关闭</button>
+          </span>
+        </div>
+        <div class="dic-items">${rows}</div>
+      </div>`
+    }).join('')
+  }
+  async function loadGroups() {
+    if (groupLoading) return
+    groupLoading = true
+    $('refresh').classList.add('loading')
+    try {
+      const data = await api({ type: 'qq_group_list' })
+      groupSections = Array.isArray(data?.sections) ? data.sections : []
+      groupLoadFailed = false
+      renderGroups()
+    } catch (e) {
+      groupLoadFailed = true
+      renderGroups()
+      toast('获取群列表失败：' + (e?.message || e), true)
+    } finally {
+      groupLoading = false
+      $('refresh').classList.remove('loading')
+    }
+  }
   function switchTab(tab) {
     activeTab = tab
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab))
     $('list').style.display = tab === 'bots' ? '' : 'none'
     $('dicView').style.display = tab === 'dics' ? '' : 'none'
+    $('groupView').style.display = tab === 'groups' ? '' : 'none'
     $('add').style.display = tab === 'bots' ? '' : 'none'
     if (tab === 'dics') loadDics()
+    else if (tab === 'groups') loadGroups()
     else if (loadFailed) loadConfig()
     else render()
   }
@@ -391,10 +485,158 @@
       render()
     }
   }
+  function resetQrView() {
+    const canvas = $('qrCanvas')
+    canvas.style.display = 'none'
+    canvas.width = 1
+    canvas.height = 1
+    $('qrPlaceholder').style.display = ''
+    $('qrPlaceholder').textContent = '点击「获取二维码」开始扫码'
+    $('qrStatus').textContent = '使用手机 QQ 扫码并确认，确认后自动添加机器人'
+    $('qrStatus').className = 'qr-status'
+    $('qrRefresh').textContent = '获取二维码'
+    $('qrRefresh').disabled = false
+  }
+  function stopQr(reset) {
+    qrSeq++
+    clearTimeout(qrTimer)
+    qrTimer = null
+    if (reset) resetQrView()
+  }
+  function qrFailed(msg) {
+    const canvas = $('qrCanvas')
+    canvas.style.display = 'none'
+    canvas.width = 1
+    canvas.height = 1
+    $('qrPlaceholder').style.display = ''
+    $('qrPlaceholder').textContent = '扫码暂不可用'
+    $('qrStatus').textContent = msg
+    $('qrStatus').className = 'qr-status err'
+    $('qrRefresh').textContent = '重新获取二维码'
+    $('qrRefresh').disabled = false
+  }
+  function drawQr(matrix) {
+    const rows = Array.isArray(matrix?.['模块']) ? matrix['模块'] : (Array.isArray(matrix?.modules) ? matrix.modules : [])
+    const size = Number(matrix?.['大小'] ?? matrix?.size) || rows.length
+    if (!size || !rows.length) throw new Error('二维码矩阵无效')
+    const quiet = 4
+    const n = size + quiet * 2
+    const canvas = $('qrCanvas')
+    canvas.width = n
+    canvas.height = n
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, n, n)
+    ctx.fillStyle = '#000000'
+    for (let y = 0; y < rows.length; y++) {
+      const row = String(rows[y] || '')
+      for (let x = 0; x < row.length && x < size; x++) {
+        if (row[x] === '1') ctx.fillRect(x + quiet, y + quiet, 1, 1)
+      }
+    }
+  }
+  async function startQr() {
+    stopQr(false)
+    const seq = qrSeq
+    const canvas = $('qrCanvas')
+    canvas.style.display = 'none'
+    canvas.width = 1
+    canvas.height = 1
+    $('qrPlaceholder').style.display = ''
+    $('qrPlaceholder').textContent = '正在获取二维码…'
+    $('qrStatus').textContent = ''
+    $('qrStatus').className = 'qr-status'
+    $('qrRefresh').textContent = '获取中…'
+    $('qrRefresh').disabled = true
+    try {
+      const data = await api({ type: 'qq_qr_create' })
+      if (seq !== qrSeq || !dialogOpen) return
+      const taskId = data?.task_id
+      const bindKey = data?.bind_key
+      if (!taskId || !bindKey || !data?.matrix) throw new Error('二维码数据不完整')
+      drawQr(data.matrix)
+      canvas.style.display = 'block'
+      $('qrPlaceholder').style.display = 'none'
+      $('qrStatus').textContent = '请使用手机 QQ 扫描二维码，并在手机上确认绑定'
+      $('qrRefresh').textContent = '重新获取二维码'
+      $('qrRefresh').disabled = false
+      const interval = Math.max(1000, Number(data.interval) || 2000)
+      scheduleQrPoll(seq, String(taskId), String(bindKey), interval)
+    } catch (e) {
+      if (seq !== qrSeq) return
+      $('qrPlaceholder').textContent = '获取二维码失败'
+      $('qrStatus').textContent = e?.message || String(e)
+      $('qrStatus').className = 'qr-status err'
+      $('qrRefresh').textContent = '重试'
+      $('qrRefresh').disabled = false
+      toast('获取二维码失败：' + (e?.message || e), true)
+    }
+  }
+  function scheduleQrPoll(seq, taskId, bindKey, interval) {
+    clearTimeout(qrTimer)
+    qrTimer = setTimeout(async () => {
+      if (seq !== qrSeq || !dialogOpen) return
+      try {
+        const data = await api({ type: 'qq_qr_poll', data: { task_id: taskId, bind_key: bindKey } }, { noRetry: true })
+        if (seq !== qrSeq || !dialogOpen) return
+        if (data?.state === 'created') {
+          const appid = String(data.appid || '')
+          const secret = String(data.secret || '')
+          stopQr(false)
+          if (!appid || !secret) {
+            qrFailed('扫码成功但未返回完整凭证，请重试')
+            return
+          }
+          $('f_appid').value = appid
+          $('f_secret').value = secret
+          $('qrCanvas').style.display = 'none'
+          $('qrPlaceholder').style.display = ''
+          $('qrPlaceholder').textContent = '扫描成功'
+          $('qrStatus').textContent = '绑定成功，正在添加机器人…'
+          $('qrStatus').className = 'qr-status ok'
+          $('qrRefresh').disabled = true
+          await addScannedInstance()
+        } else if (data?.state === 'expired') {
+          stopQr(false)
+          qrFailed('二维码已过期，请点击「重新获取二维码」')
+        } else {
+          scheduleQrPoll(seq, taskId, bindKey, interval)
+        }
+      } catch (e) {
+        if (seq !== qrSeq || !dialogOpen) return
+        stopQr(false)
+        qrFailed('查询扫码结果失败：' + (e?.message || e))
+      }
+    }, interval)
+  }
+  async function addScannedInstance() {
+    const f = readDialog()
+    if (f.remark && instances.some((i) => (i.remark || '').trim() === f.remark)) {
+      qrFailed(`备注名 "${f.remark}" 已被使用`)
+      return
+    }
+    try {
+      await createInstance(f, '已扫码添加，可在卡片中启用')
+      closeDialog()
+    } catch (e) {
+      stopQr(false)
+      qrFailed('添加实例失败：' + (e?.message || e))
+      toast('添加实例失败：' + (e?.message || e), true)
+    }
+  }
+  function setDialogPane(mode) {
+    document.querySelectorAll('.dtab').forEach((t) => t.classList.toggle('active', t.dataset.mode === mode))
+    $('manualPane').style.display = mode === 'manual' ? '' : 'none'
+    $('qrPane').style.display = mode === 'qr' ? '' : 'none'
+    $('confirm').style.display = mode === 'manual' ? '' : 'none'
+    if (mode === 'qr') startQr()
+    else stopQr(true)
+  }
   function openDialog(mode, inst) {
     dialogMode = mode
     dialogOpen = true
     editingSection = inst ? inst.section : ''
+    stopQr(true)
     $('dlgTitle').textContent = mode === 'add' ? '添加' : `编辑配置 - ${inst ? titleOf(inst) : ''}`
     const f = inst || { dic: '', path: '', appid: '', secret: '', at_compat: true, filter_slash: true, debug: false, ws: true, ws_intents: 0, remark: '', robot: '' }
     $('f_remark').value = f.remark || ''
@@ -408,10 +650,17 @@
     $('f_at').checked = f.at_compat === undefined ? true : Boolean(f.at_compat)
     $('f_slash').checked = f.filter_slash === undefined ? true : Boolean(f.filter_slash)
     $('f_ws').checked = f.ws === undefined ? true : Boolean(f.ws)
+    const isAdd = mode === 'add'
+    $('modeTabs').classList.toggle('show', isAdd)
+    document.querySelectorAll('.dtab').forEach((t) => t.classList.toggle('active', t.dataset.mode === 'manual'))
+    $('manualPane').style.display = ''
+    $('qrPane').style.display = 'none'
+    $('confirm').style.display = ''
     $('mask').classList.add('show')
   }
   function closeDialog() {
     dialogOpen = false
+    stopQr(true)
     $('mask').classList.remove('show')
   }
   function readDialog() {
@@ -429,6 +678,24 @@
       ws: $('f_ws').checked,
     }
   }
+  async function createInstance(f, okMsg) {
+    const data = await api({ type: 'add_qq' })
+    const section = data.section
+    await api({
+      type: 'save_qq',
+      data: {
+        section,
+        config: {
+          open: false, dic: f.dic, path: f.path, appid: f.appid, secret: f.secret,
+          at_compat: f.at_compat, filter_slash: f.filter_slash, debug: f.debug, ws: f.ws,
+          ws_intents: f.ws_intents, remark: f.remark, robot: f.robot,
+        },
+      },
+    })
+    instances.push({ section, open: false, ...f, connected: false, bot_name: '', bot_avatar: '' })
+    render()
+    toast(okMsg || '新实例已添加')
+  }
   async function confirmDialog() {
     const f = readDialog()
     if (f.remark && instances.some((i) => (dialogMode === 'add' || i.section !== editingSection) && (i.remark || '').trim() === f.remark)) {
@@ -439,22 +706,7 @@
     btn.disabled = true
     try {
       if (dialogMode === 'add') {
-        const data = await api({ type: 'add_qq' })
-        const section = data.section
-        await api({
-          type: 'save_qq',
-          data: {
-            section,
-            config: {
-              open: false, dic: f.dic, path: f.path, appid: f.appid, secret: f.secret,
-              at_compat: f.at_compat, filter_slash: f.filter_slash, debug: f.debug, ws: f.ws,
-              ws_intents: f.ws_intents, remark: f.remark, robot: f.robot,
-            },
-          },
-        })
-        instances.push({ section, open: false, ...f, connected: false, bot_name: '', bot_avatar: '' })
-        render()
-        toast('新实例已添加')
+        await createInstance(f, '新实例已添加')
       } else {
         const inst = instances.find((x) => x.section === editingSection)
         if (!inst) return closeDialog()
@@ -536,7 +788,55 @@
   document.querySelectorAll('.tab').forEach((tab) => {
     tab.onclick = () => switchTab(tab.dataset.tab)
   })
-  $('refresh').onclick = () => { if (activeTab === 'dics') loadDics(); else loadConfig() }
+  $('groupView').onchange = async (ev) => {
+    const inp = ev.target
+    if (!inp || inp.dataset.act !== 'group') return
+    const section = inp.dataset.section
+    const group = inp.dataset.group
+    const enabled = inp.checked
+    const prev = !enabled
+    inp.disabled = true
+    try {
+      await api({ type: 'qq_group_toggle', data: { section, group, enabled } })
+      const sec = groupSections.find((g) => g.section === section)
+      const item = sec && (sec.groups || []).find((x) => x.id === group)
+      if (item) item.enabled = enabled
+      renderGroups()
+      toast(`${group} 已${enabled ? '启用' : '关闭'}`)
+    } catch (e) {
+      inp.checked = prev
+      toast('切换失败：' + (e?.message || e), true)
+    } finally {
+      inp.disabled = false
+    }
+  }
+  $('groupView').onclick = async (ev) => {
+    const btn = ev.target.closest('button[data-act="group-all"]')
+    if (!btn || btn.disabled) return
+    const section = btn.dataset.section
+    const enabled = btn.dataset.enabled === 'true'
+    const sec = groupSections.find((g) => g.section === section)
+    if (!sec || !(sec.groups || []).length) return
+    btn.disabled = true
+    try {
+      await api({ type: 'qq_group_toggle_all', data: { section, enabled } })
+      sec.groups.forEach((x) => { x.enabled = enabled })
+      renderGroups()
+      toast(`已一键${enabled ? '启用' : '关闭'}全部群`)
+    } catch (e) {
+      btn.disabled = false
+      toast('批量切换失败：' + (e?.message || e), true)
+    }
+  }
+  document.querySelectorAll('.dtab').forEach((tab) => {
+    tab.onclick = () => setDialogPane(tab.dataset.mode)
+  })
+  $('refresh').onclick = () => {
+    if (activeTab === 'dics') loadDics()
+    else if (activeTab === 'groups') loadGroups()
+    else loadConfig()
+  }
+  $('qrRefresh').onclick = () => startQr()
   $('cancel').onclick = closeDialog
   $('confirm').onclick = confirmDialog
   $('mask').onclick = (ev) => { if (ev.target === $('mask')) closeDialog() }
