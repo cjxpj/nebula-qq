@@ -26,6 +26,7 @@
   .btn:active:not(:disabled){transform:translateY(0) scale(.97)}
   .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
   .btn.small{padding:6px 12px;font-size:12px;border-radius:8px}
+  .btn.on{background:var(--nb-accent);color:#fff;box-shadow:none}
   .btn.danger{background:rgba(245,108,108,.12);color:var(--nb-danger)}
   .btn.danger:hover:not(:disabled){background:rgba(245,108,108,.2);box-shadow:none}
   .btn .ico{width:14px;height:14px;transition:transform .3s}
@@ -83,6 +84,12 @@
   .dic-state{font-size:12px;color:var(--nb-success);flex:none}
   .dic-item.off .dic-state{color:var(--nb-muted)}
   .dic-name{font-weight:500;word-break:break-all;min-width:0;flex:1}
+  .dic-item.dic-row-menu{cursor:context-menu;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .ctx-menu{position:fixed;z-index:40;min-width:132px;padding:5px;border-radius:10px;background:var(--nb-bg-overlay);border:1px solid var(--nb-border);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);display:none;animation:popIn .16s cubic-bezier(.22,1,.36,1) both}
+  .ctx-item{display:flex;align-items:center;width:100%;padding:8px 12px;border:0;border-radius:7px;background:transparent;color:var(--nb-fg);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background .15s,color .15s}
+  .ctx-item:hover{background:var(--nb-fill);color:var(--nb-accent)}
+  .ctx-item.danger{color:var(--nb-danger)}
+  .ctx-item.danger:hover{background:rgba(245,108,108,.12);color:var(--nb-danger)}
   .group-avatar{width:38px;height:38px;border-radius:50%;background:var(--nb-fill);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-weight:600;color:var(--nb-muted)}
   .group-avatar img{width:100%;height:100%;object-fit:cover}
   .group-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -152,6 +159,7 @@
       <button class="tab active" type="button" data-tab="bots">机器人</button>
       <button class="tab" type="button" data-tab="dics">词库</button>
       <button class="tab" type="button" data-tab="groups">群列表</button>
+      <button class="tab" type="button" data-tab="friends">好友列表</button>
     </div>
     <div class="tools">
       <div id="botSelect" class="bot-select" style="display:none" title="选择机器人">
@@ -172,6 +180,7 @@
   <div id="list" class="list"></div>
   <div id="dicView" class="dic-wrap" style="display:none"></div>
   <div id="groupView" class="dic-wrap" style="display:none"></div>
+  <div id="friendView" class="dic-wrap" style="display:none"></div>
 </div>
 <div id="mask" class="mask">
   <div class="dialog">
@@ -220,6 +229,10 @@
       <button id="confirm" class="btn primary" type="button">确定</button>
     </div>
   </div>
+</div>
+<div id="dicMenu" class="ctx-menu" style="display:none">
+  <button class="ctx-item" type="button" data-act="dic-edit">编辑</button>
+  <button class="ctx-item danger" type="button" data-act="dic-del">删除</button>
 </div>
 <div id="toast" class="toast"></div>
 <script>
@@ -270,6 +283,11 @@
   let groupLoaded = false
   let groupLoadFailed = false
   let groupRetryTimer = null
+  let friendSections = []
+  let friendLoading = false
+  let friendLoaded = false
+  let friendLoadFailed = false
+  let friendRetryTimer = null
   let selectedSection = ''
   const LIB_RETRY_MS = 20000
   function isLibNotReadyError(e) {
@@ -362,8 +380,9 @@
       ? files.map((f, fi) => {
         const on = f.enabled === true || f.enabled === 'true'
         const delay = Math.min(fi, 10) * 35 + 40
-        return `<div class="dic-item dic-file ${on ? '' : 'off'}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
-          <span class="dic-name" title="${esc(f.name)}">${esc(f.name)}</span>
+        const fullPath = `${String(g.dic || '').replace(/[\\/]+$/, '')}/dic/${f.name}`
+        return `<div class="dic-item dic-file dic-row-menu ${on ? '' : 'off'}" data-section="${esc(g.section)}" data-file="${esc(f.name)}" data-path="${esc(fullPath)}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
+          <span class="dic-name" title="右键编辑 / 删除（手机长按）">${esc(f.name)}</span>
           <label class="sw"><input type="checkbox" data-act="dic" data-section="${esc(g.section)}" data-file="${esc(f.name)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
         </div>`
       }).join('')
@@ -427,17 +446,14 @@
       return
     }
     const groups = g.groups || []
+    const defaultOn = g.default_enabled !== false && g.default_enabled !== 'false'
     const rows = groups.length
       ? groups.map((item, fi) => {
         const on = item.enabled === true || item.enabled === 'true'
         const delay = Math.min(fi, 10) * 35 + 40
         const name = item.name || item.id
-        const avatar = item.avatar
-          ? `<img src="${esc(item.avatar)}" alt="">`
-          : esc((name || '?').slice(0, 1))
         const sub = item.name ? `<div class="group-id" title="${esc(item.id)}">${esc(item.id)}</div>` : ''
         return `<div class="dic-item dic-file ${on ? '' : 'off'}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
-          <div class="group-avatar">${avatar}</div>
           <div class="group-main">
             <div class="group-name" title="${esc(name)}">${esc(name)}</div>
             ${sub}
@@ -450,6 +466,8 @@
     box.innerHTML = `<div class="dic-summary">
       <span class="dic-count">${groups.length} 个群</span>
       <span class="dic-actions">
+        <button class="btn small${defaultOn ? ' on' : ''}" type="button" data-act="group-default" data-section="${esc(g.section)}" data-enabled="true">新群默认启用</button>
+        <button class="btn small${defaultOn ? '' : ' on'}" type="button" data-act="group-default" data-section="${esc(g.section)}" data-enabled="false">新群默认关闭</button>
         <button class="btn small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="true" ${groups.length ? '' : 'disabled'}>一键启用</button>
         <button class="btn small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="false" ${groups.length ? '' : 'disabled'}>一键关闭</button>
       </span>
@@ -461,13 +479,13 @@
       ? `<div class="dic-file-list">${rows}</div>`
       : rows)
   }
-  async function loadGroups(startedAt) {
+  async function loadGroups(startedAt, force = false) {
     if (groupLoading) return
     startedAt = startedAt || Date.now()
     groupLoading = true
     $('refresh').classList.add('loading')
     try {
-      const data = await api({ type: 'qq_group_list' })
+      const data = await api({ type: 'qq_group_list', data: force ? { force: true } : {} })
       groupLoading = false
       groupSections = Array.isArray(data?.sections) ? data.sections : []
       groupLoaded = true
@@ -492,16 +510,107 @@
       toast('获取群列表失败：' + (e?.message || e), true)
     }
   }
+  function renderFriends() {
+    syncBotSelect()
+    const box = $('friendView')
+    if (friendLoadFailed) {
+      box.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span>好友列表加载失败，请检查后端服务是否正常运行</span></div>'
+      return
+    }
+    if (!instances.length) {
+      box.innerHTML = emptyHtml('还没有机器人，请先在「机器人」标签添加')
+      return
+    }
+    if (!friendLoaded) {
+      box.innerHTML = emptyHtml('机器人库正在加载，请稍候…')
+      return
+    }
+    const g = friendSections.find((x) => x.section === selectedSection)
+    if (!g) {
+      box.innerHTML = emptyHtml('该机器人未配置词库目录，请先在「机器人」标签编辑配置')
+      return
+    }
+    const friends = g.friends || []
+    const defaultOn = g.default_enabled !== false && g.default_enabled !== 'false'
+    const rows = friends.length
+      ? friends.map((item, fi) => {
+        const on = item.enabled === true || item.enabled === 'true'
+        const delay = Math.min(fi, 10) * 35 + 40
+        const name = item.name || item.id
+        const avatar = item.avatar
+          ? `<img src="${esc(item.avatar)}" alt="">`
+          : esc((name || '?').slice(0, 1))
+        const sub = item.name ? `<div class="group-id" title="${esc(item.id)}">${esc(item.id)}</div>` : ''
+        return `<div class="dic-item dic-file ${on ? '' : 'off'}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
+          <div class="group-avatar">${avatar}</div>
+          <div class="group-main">
+            <div class="group-name" title="${esc(name)}">${esc(name)}</div>
+            ${sub}
+          </div>
+          <button class="btn small danger" type="button" data-act="friend-del" data-section="${esc(g.section)}" data-friend="${esc(item.id)}">删除</button>
+          <label class="sw"><input type="checkbox" data-act="friend" data-section="${esc(g.section)}" data-friend="${esc(item.id)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+        </div>`
+      }).join('')
+      : '<div class="dic-note">还没有记录到好友，机器人收到私聊消息后会自动出现在这里，也可以在上方手动添加</div>'
+    box.innerHTML = `<div class="dic-summary">
+      <span class="dic-count">${friends.length} 个好友</span>
+      <span class="dic-actions">
+        <button class="btn small${defaultOn ? ' on' : ''}" type="button" data-act="friend-default" data-section="${esc(g.section)}" data-enabled="true">新好友默认启用</button>
+        <button class="btn small${defaultOn ? '' : ' on'}" type="button" data-act="friend-default" data-section="${esc(g.section)}" data-enabled="false">新好友默认关闭</button>
+        <button class="btn small" type="button" data-act="friend-all" data-section="${esc(g.section)}" data-enabled="true" ${friends.length ? '' : 'disabled'}>一键启用</button>
+        <button class="btn small" type="button" data-act="friend-all" data-section="${esc(g.section)}" data-enabled="false" ${friends.length ? '' : 'disabled'}>一键关闭</button>
+      </span>
+    </div>
+    <div class="group-add">
+      <input type="text" class="friend-input" placeholder="输入好友 OpenID（user_openid），手动添加到好友列表">
+      <button class="btn small primary" type="button" data-act="friend-add" data-section="${esc(g.section)}">添加好友</button>
+    </div>` + (friends.length
+      ? `<div class="dic-file-list">${rows}</div>`
+      : rows)
+  }
+  async function loadFriends(startedAt, force = false) {
+    if (friendLoading) return
+    startedAt = startedAt || Date.now()
+    friendLoading = true
+    $('refresh').classList.add('loading')
+    try {
+      const data = await api({ type: 'qq_friend_list', data: force ? { force: true } : {} })
+      friendLoading = false
+      friendSections = Array.isArray(data?.sections) ? data.sections : []
+      friendLoaded = true
+      friendLoadFailed = false
+      $('refresh').classList.remove('loading')
+      renderFriends()
+    } catch (e) {
+      friendLoading = false
+      if (isLibNotReadyError(e) && Date.now() - startedAt < LIB_RETRY_MS) {
+        if (friendRetryTimer) clearTimeout(friendRetryTimer)
+        friendRetryTimer = setTimeout(() => {
+          friendRetryTimer = null
+          if (activeTab === 'friends') loadFriends(startedAt)
+        }, 600)
+        renderFriends()
+        return
+      }
+      friendLoaded = true
+      friendLoadFailed = true
+      $('refresh').classList.remove('loading')
+      renderFriends()
+      toast('获取好友列表失败：' + (e?.message || e), true)
+    }
+  }
   function switchTab(tab) {
     activeTab = tab
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab))
     $('list').style.display = tab === 'bots' ? '' : 'none'
     $('dicView').style.display = tab === 'dics' ? '' : 'none'
     $('groupView').style.display = tab === 'groups' ? '' : 'none'
+    $('friendView').style.display = tab === 'friends' ? '' : 'none'
     $('add').style.display = tab === 'bots' ? '' : 'none'
     syncBotSelect()
     if (tab === 'dics') loadDics()
     else if (tab === 'groups') loadGroups()
+    else if (tab === 'friends') loadFriends()
     else if (loadFailed) loadConfig()
     else render()
   }
@@ -881,6 +990,91 @@
     const suffix = max + 1 === 1 ? '' : String(max + 1)
     openDialog('add', { dic: `private/bot/qq${suffix}`, path: `qq${suffix}` })
   }
+  let dicMenuTarget = null
+  let pressTimer = null
+  let pressStart = null
+  let pressOpenedAt = 0
+  function closeDicMenu() {
+    $('dicMenu').style.display = 'none'
+    dicMenuTarget = null
+  }
+  function openDicMenu(x, y, section, file, path) {
+    dicMenuTarget = { section, file, path }
+    const menu = $('dicMenu')
+    menu.style.display = 'block'
+    const w = menu.offsetWidth
+    const h = menu.offsetHeight
+    menu.style.left = Math.max(4, Math.min(x, window.innerWidth - w - 4)) + 'px'
+    menu.style.top = Math.max(4, Math.min(y, window.innerHeight - h - 4)) + 'px'
+  }
+  function clearDicPress() {
+    if (pressTimer) clearTimeout(pressTimer)
+    pressTimer = null
+    pressStart = null
+  }
+  function dicTargetOf(el) {
+    const item = el && el.closest ? el.closest('.dic-row-menu') : null
+    if (!item) return null
+    return { section: item.dataset.section, file: item.dataset.file, path: item.dataset.path }
+  }
+  async function deleteDic(t) {
+    if (!confirm(`确定删除词库「${t.file}」？此操作不可恢复。`)) return
+    try {
+      await api({ type: 'qq_dic_delete', data: { section: t.section, file: t.file } })
+      const group = dicGroups.find((g) => g.section === t.section)
+      if (group) {
+        group.files = (group.files || []).filter((f) => f.name !== t.file)
+        renderDics()
+      }
+      toast(`词库 ${t.file} 已删除`)
+    } catch (e) {
+      toast('删除失败：' + (e?.message || e), true)
+    }
+  }
+  $('dicView').oncontextmenu = (ev) => {
+    const t = dicTargetOf(ev.target)
+    if (!t || ev.target.closest('.sw')) return
+    ev.preventDefault()
+    clearDicPress()
+    pressOpenedAt = Date.now()
+    openDicMenu(ev.clientX, ev.clientY, t.section, t.file, t.path)
+  }
+  $('dicView').addEventListener('touchstart', (ev) => {
+    const t = dicTargetOf(ev.target)
+    clearDicPress()
+    if (!t || ev.target.closest('.sw') || ev.touches.length !== 1) return
+    const touch = ev.touches[0]
+    pressStart = { x: touch.clientX, y: touch.clientY, target: t }
+    pressTimer = setTimeout(() => {
+      pressTimer = null
+      const p = pressStart
+      pressStart = null
+      if (!p) return
+      pressOpenedAt = Date.now()
+      openDicMenu(p.x, p.y, p.target.section, p.target.file, p.target.path)
+    }, 500)
+  }, { passive: true })
+  $('dicView').addEventListener('touchmove', (ev) => {
+    if (!pressTimer || !pressStart) return
+    const touch = ev.touches[0]
+    if (!touch || Math.abs(touch.clientX - pressStart.x) > 10 || Math.abs(touch.clientY - pressStart.y) > 10) clearDicPress()
+  }, { passive: true })
+  $('dicView').addEventListener('touchend', clearDicPress, { passive: true })
+  $('dicView').addEventListener('touchcancel', clearDicPress, { passive: true })
+  $('dicMenu').onclick = async (ev) => {
+    const btn = ev.target.closest('button[data-act]')
+    if (!btn) return
+    ev.stopPropagation()
+    const t = dicMenuTarget
+    closeDicMenu()
+    if (!t) return
+    if (btn.dataset.act === 'dic-edit') {
+      if (typeof nebula.openFile !== 'function') return toast('当前面板不支持打开词库标签', true)
+      if (nebula.openFile(t.path) === false) toast('打开词库失败：' + t.path, true)
+    } else if (btn.dataset.act === 'dic-del') {
+      await deleteDic(t)
+    }
+  }
   $('dicView').onchange = async (ev) => {
     const inp = ev.target
     if (!inp || inp.dataset.act !== 'dic') return
@@ -917,10 +1111,15 @@
     $('botSelect').classList.remove('open')
     if (activeTab === 'dics') renderDics()
     else if (activeTab === 'groups') renderGroups()
+    else if (activeTab === 'friends') renderFriends()
   }
   document.addEventListener('click', (ev) => {
     if (!ev.target.closest('#botSelect')) $('botSelect').classList.remove('open')
+    if (Date.now() - pressOpenedAt > 400 && !ev.target.closest('#dicMenu')) closeDicMenu()
   })
+  document.addEventListener('touchstart', (ev) => {
+    if (!ev.target.closest('#dicMenu')) closeDicMenu()
+  }, { passive: true })
   $('groupView').onchange = async (ev) => {
     const inp = ev.target
     if (!inp || inp.dataset.act !== 'group') return
@@ -987,6 +1186,7 @@
     if (!btn || btn.disabled) return
     if (btn.dataset.act === 'group-add') return addGroup(btn)
     if (btn.dataset.act === 'group-del') return delGroup(btn)
+    if (btn.dataset.act === 'group-default') return setGroupDefault(btn)
     if (btn.dataset.act !== 'group-all') return
     const section = btn.dataset.section
     const enabled = btn.dataset.enabled === 'true'
@@ -1003,10 +1203,129 @@
       toast('批量切换失败：' + (e?.message || e), true)
     }
   }
+  async function setGroupDefault(btn) {
+    const section = btn.dataset.section || selectedSection
+    const enabled = btn.dataset.enabled === 'true'
+    btn.disabled = true
+    try {
+      await api({ type: 'qq_group_default_set', data: { section, enabled } })
+      const sec = groupSections.find((g) => g.section === section)
+      if (sec) sec.default_enabled = enabled
+      renderGroups()
+      toast(`新群默认${enabled ? '启用' : '关闭'}已设置`)
+    } catch (e) {
+      btn.disabled = false
+      toast('设置默认群开关失败：' + (e?.message || e), true)
+    }
+  }
   $('groupView').onkeydown = (ev) => {
     if (ev.key !== 'Enter' || !ev.target.matches('.group-input')) return
     ev.preventDefault()
     const btn = ev.target.closest('.group-add')?.querySelector('button[data-act="group-add"]')
+    if (btn) btn.click()
+  }
+  $('friendView').onchange = async (ev) => {
+    const inp = ev.target
+    if (!inp || inp.dataset.act !== 'friend') return
+    const section = inp.dataset.section
+    const friend = inp.dataset.friend
+    const enabled = inp.checked
+    const prev = !enabled
+    inp.disabled = true
+    try {
+      await api({ type: 'qq_friend_toggle', data: { section, friend, enabled } })
+      const sec = friendSections.find((g) => g.section === section)
+      const item = sec && (sec.friends || []).find((x) => x.id === friend)
+      if (item) item.enabled = enabled
+      renderFriends()
+      toast(`${friend} 已${enabled ? '启用' : '关闭'}`)
+    } catch (e) {
+      inp.checked = prev
+      toast('切换失败：' + (e?.message || e), true)
+    } finally {
+      inp.disabled = false
+    }
+  }
+  async function addFriend(btn) {
+    const section = btn.dataset.section || selectedSection
+    const row = btn.closest('.group-add')
+    const input = row && row.querySelector('input')
+    const friend = (input?.value || '').trim()
+    if (!friend) return toast('请输入好友 OpenID', true)
+    btn.disabled = true
+    try {
+      await api({ type: 'qq_friend_add', data: { section, friend } })
+      const sec = friendSections.find((g) => g.section === section)
+      if (sec) {
+        if (!Array.isArray(sec.friends)) sec.friends = []
+        if (!sec.friends.some((x) => x.id === friend)) sec.friends.push({ id: friend, enabled: true })
+      }
+      renderFriends()
+      loadFriends()
+      toast(`已添加好友 ${friend}`)
+    } catch (e) {
+      btn.disabled = false
+      toast('添加好友失败：' + (e?.message || e), true)
+    }
+  }
+  async function delFriend(btn) {
+    const section = btn.dataset.section || selectedSection
+    const friend = btn.dataset.friend
+    if (!friend) return
+    if (!confirm(`确定从好友列表移除「${friend}」？`)) return
+    btn.disabled = true
+    try {
+      await api({ type: 'qq_friend_del', data: { section, friend } })
+      const sec = friendSections.find((g) => g.section === section)
+      if (sec && Array.isArray(sec.friends)) sec.friends = sec.friends.filter((x) => x.id !== friend)
+      renderFriends()
+      toast(`已移除好友 ${friend}`)
+    } catch (e) {
+      btn.disabled = false
+      toast('删除好友失败：' + (e?.message || e), true)
+    }
+  }
+  async function setFriendDefault(btn) {
+    const section = btn.dataset.section || selectedSection
+    const enabled = btn.dataset.enabled === 'true'
+    btn.disabled = true
+    try {
+      await api({ type: 'qq_friend_default_set', data: { section, enabled } })
+      const sec = friendSections.find((g) => g.section === section)
+      if (sec) sec.default_enabled = enabled
+      renderFriends()
+      toast(`新好友默认${enabled ? '启用' : '关闭'}已设置`)
+    } catch (e) {
+      btn.disabled = false
+      toast('设置默认好友开关失败：' + (e?.message || e), true)
+    }
+  }
+  $('friendView').onclick = async (ev) => {
+    const btn = ev.target.closest('button[data-act]')
+    if (!btn || btn.disabled) return
+    if (btn.dataset.act === 'friend-add') return addFriend(btn)
+    if (btn.dataset.act === 'friend-del') return delFriend(btn)
+    if (btn.dataset.act === 'friend-default') return setFriendDefault(btn)
+    if (btn.dataset.act !== 'friend-all') return
+    const section = btn.dataset.section
+    const enabled = btn.dataset.enabled === 'true'
+    const sec = friendSections.find((g) => g.section === section)
+    if (!sec || !(sec.friends || []).length) return
+    btn.disabled = true
+    try {
+      await api({ type: 'qq_friend_toggle_all', data: { section, enabled } })
+      sec.friends.forEach((x) => { x.enabled = enabled })
+      renderFriends()
+      toast(`已一键${enabled ? '启用' : '关闭'}全部好友`)
+    } catch (e) {
+      btn.disabled = false
+      toast('批量切换失败：' + (e?.message || e), true)
+    }
+  }
+  $('friendView').onkeydown = (ev) => {
+    if (ev.key !== 'Enter' || !ev.target.matches('.friend-input')) return
+    ev.preventDefault()
+    const btn = ev.target.closest('.group-add')?.querySelector('button[data-act="friend-add"]')
     if (btn) btn.click()
   }
   document.querySelectorAll('.dtab').forEach((tab) => {
@@ -1014,7 +1333,8 @@
   })
   $('refresh').onclick = () => {
     if (activeTab === 'dics') loadDics()
-    else if (activeTab === 'groups') loadGroups()
+    else if (activeTab === 'groups') loadGroups(undefined, true)
+    else if (activeTab === 'friends') loadFriends(undefined, true)
     else loadConfig()
   }
   $('qrRefresh').onclick = () => startQr()

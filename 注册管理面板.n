@@ -328,12 +328,86 @@ $kgsQ.词库开关写 %kgs目% %kgs件% %kgs开%$
     status::ok
 }
 
+// 面板 qq_dic_delete：删除账号 dic 目录下的词库文件并清理开关记录。
+[函数]词库删除
+kds数:%接口数据%
+kds节:$去除左右 %kds数.section%$
+kds件:$去除左右 %kds数.file%$
+如果:%kds节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%kds件%==
+    返回 @QQ面板错误{
+        error::词库文件不能为空
+    }
+如果尾
+kds段:$分割 / %kds件%$
+如果:$JSON长度 %kds段%$>1
+    返回 @QQ面板错误{
+        error::词库文件名不合法
+    }
+如果尾
+kds段2:$分割 \ %kds件%$
+如果:$JSON长度 %kds段2%$>1
+    返回 @QQ面板错误{
+        error::词库文件名不合法
+    }
+如果尾
+kds尾:$文件后缀 %kds件%$
+如果:%kds尾%!=.n
+    返回 @QQ面板错误{
+        error::只支持删除 .n 词库文件
+    }
+如果尾
+kds节表:$配置节 %配置文件% QQ$
+kds长:$JSON长度 %kds节表%$
+kds上:$计算 %kds长%$
+kds有节:false
+循环:kdsi=%kds上%
+    kds名:$JSON解析 %kds节表% %kdsi%$
+    如果:%kds名%==%kds节%
+        kds有节:true
+    如果尾
+结束
+如果:%kds有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kds节%
+    }
+如果尾
+kds目:$读配置 %配置文件% %kds节%.词库$
+如果:%kds目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+kds路:%kds目%/dic/%kds件%
+kds有:$存在文件 %kds路%$
+如果:%kds有%!=true
+    返回 @QQ面板错误{
+        error::词库文件不存在：%kds件%
+    }
+如果尾
+$删除文件 %kds路%$
+kdsQ:new $QQ协议 %kds节%$
+$kdsQ.词库开关删 %kds目% %kds件%$
+@QQ面板响应{
+    status::ok
+}
+
 // 面板 qq_group_list：列出各账号已记录的群聊、群名头像及启用状态。
 [函数]群列表
 kgl节表:$配置节 %配置文件% QQ$
 kgl长:$JSON长度 %kgl节表%$
 kgl上:$计算 %kgl长%$
 kgl今:$当前时间戳$
+kgl强:false
+如果:$存在变量 接口数据$
+    如果:$JSON判断 %接口数据%$
+        kgl强:$JSON解析 %接口数据% force$
+    如果尾
+如果尾
 kgl段列:[]
 循环:kgli=%kgl上%
     kgl节:$JSON解析 %kgl节表% %kgli%$
@@ -356,6 +430,7 @@ kgl段列:[]
             kgl取:false
         如果尾
         kgl变:false
+        kgl次:0
         kgl键表:$JSON全部键 %kgl表%$
         kgl键长:$JSON长度 %kgl键表%$
         kgl键上:$计算 %kgl键长%$
@@ -364,62 +439,75 @@ kgl段列:[]
             kgl群:$JSON解析 %kgl键表% %kglj%$
             kgl启:$kglQ.群启用 %kgl表% %kgl群%$
             kgl名:
-            kgl像:
-            kgl过期:true
+            kgl试时:
             kgl有信:$JSON存在 %kgl信表% %kgl群%$
             如果:%kgl有信%==true
                 kgl名:$JSON解析 %kgl信表% %kgl群% name$
-                kgl像:$JSON解析 %kgl信表% %kgl群% avatar$
-                如果:%kgl名%!=
-                    kgl过期:false
-                否则
-                    kgl时:$JSON解析 %kgl信表% %kgl群% ts$
-                    如果:%kgl时%!=
-                        kgl差:$计算 %kgl今% - %kgl时%$
-                        如果:%kgl差%<600
-                            kgl过期:false
+                kgl试时:$JSON解析 %kgl信表% %kgl群% name_try$
+            如果尾
+            kgl可试:true
+            如果:%kgl名%!=||%kgl取%!=true||%kgl次%>=3
+                kgl可试:false
+            如果尾
+            如果:%kgl强%!=true&&%kgl试时%!=$
+                kgl差:$计算 %kgl今% - %kgl试时%$
+                如果:%kgl差%<60
+                    kgl可试:false
+                如果尾
+            如果尾
+            如果:%kgl可试%==true
+                现:$毫秒时间戳$
+                上:$状态取 群名刷新::%kgl节%$
+                如果:%上%!=$
+                    差:$计算 %现% - %上%$
+                    如果:%差%<1000
+                        等:$计算 1000 - %差%$
+                        $延迟 %等%$
+                        现:$毫秒时间戳$
+                    如果尾
+                如果尾
+                $状态存 群名刷新::%kgl节% %现%$
+                kgl次+:1
+                kgl资:$!kglQ.取群信息 %kgl群%$
+                如果:%报错%==&&%kgl资%!=$
+                    如果:$JSON判断 %kgl资%$
+                        kgl名1:$JSON解析 %kgl资% group_name$
+                        如果:%kgl名1%!=$
+                            kgl名:$去除左右 %kgl名1%$
                         如果尾
                     如果尾
                 如果尾
-            如果尾
-            如果:%kgl过期%==true&&%kgl取%==true
-                kgl资:$!kglQ.取群信息 %kgl群%$
-                如果:%报错%==&&%kgl资%!=
-                    kgl名1:$JSON解析 %kgl资% group_name$
-                    如果:%kgl名1%!=
-                        kgl名:$去除左右 %kgl名1%$
-                    如果尾
-                    kgl像1:$JSON解析 %kgl资% group_avatar$
-                    如果:%kgl像1%==
-                        kgl像1:$JSON解析 %kgl资% avatar$
-                    如果尾
-                    如果:%kgl像1%!=
-                        kgl像:%kgl像1%
-                    如果尾
+                kgl项:@{}
+                如果:$JSON存在 %kgl信表% %kgl群%$
+                    kgl项:$JSON解析 %kgl信表% %kgl群%$
                 如果尾
-                如果:%kgl名%!=
-                    kgl信表.%kgl群%.name:%kgl名%
+                如果:%kgl名%!=$
+                    kgl项.name:%kgl名%
                 如果尾
-                如果:%kgl像%!=
-                    kgl信表.%kgl群%.avatar:%kgl像%
-                如果尾
-                kgl信表.%kgl群%.ts:%kgl今%
+                kgl项.name_try:%kgl今%
+                kgl项.ts:%kgl今%
+                kgl信表:$JSON设置 %kgl信表% %kgl群% %kgl项%$
                 kgl变:true
             如果尾
             kgl群列+:@QQ群项{
                 id::%kgl群%
                 enabled:%kgl启%
                 name::%kgl名%
-                avatar::%kgl像%
             }
         结束
         如果:%kgl变%==true
             $写文件 %kgl信路% %kgl信表%$
         如果尾
+        kgl默认:true
+        kgl默认原:$读配置 %配置文件% %kgl节%.默认群启用 true$
+        如果:%kgl默认原%==false
+            kgl默认:false
+        如果尾
         kgl段列+:@QQ群分组{
             section::%kgl节%
             dic::%kgl目%
             groups:%kgl群列%
+            default_enabled:%kgl默认%
         }
     如果尾
 结束
@@ -614,6 +702,392 @@ kdd有群:$JSON存在 %kdd表% %kdd群%$
     }
 如果尾
 $kddQ.群开关删 %kdd目% %kdd群%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_group_default_set：设置新记录群聊默认是否启用。
+[函数]群默认开关
+kgf数:%接口数据%
+kgf节:$去除左右 %kgf数.section%$
+如果:%kgf节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+kgf节表:$配置节 %配置文件% QQ$
+kgf长:$JSON长度 %kgf节表%$
+kgf上:$计算 %kgf长%$
+kgf有节:false
+循环:kgfi=%kgf上%
+    kgf名:$JSON解析 %kgf节表% %kgfi%$
+    如果:%kgf名%==%kgf节%
+        kgf有节:true
+    如果尾
+结束
+如果:%kgf有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kgf节%
+    }
+如果尾
+kgf开:false
+如果:%kgf数.enabled%==true
+    kgf开:true
+如果尾
+$写配置 %配置文件% %kgf节%.默认群启用 %kgf开%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_friend_list：列出各账号已记录的私聊好友及启用状态。
+[函数]好友列表
+hfl节表:$配置节 %配置文件% QQ$
+hfl长:$JSON长度 %hfl节表%$
+hfl上:$计算 %hfl长%$
+hfl今:$当前时间戳$
+hfl强:false
+如果:$存在变量 接口数据$
+    如果:$JSON判断 %接口数据%$
+        hfl强:$JSON解析 %接口数据% force$
+    如果尾
+如果尾
+hfl段列:[]
+循环:hfli=%hfl上%
+    hfl节:$JSON解析 %hfl节表% %hfli%$
+    hfl目:$读配置 %配置文件% %hfl节%.词库$
+    如果:%hfl目%!=
+        hflQ:new $QQ协议 %hfl节%$
+        hfl表:$hflQ.好友开关读 %hfl目%$
+        hfl信路:%hfl目%/好友信息.json
+        hfl信表:@{}
+        hfl信有:$存在文件 %hfl信路%$
+        如果:%hfl信有%==true
+            hfl信文:$读文件 %hfl信路%$
+            如果:$JSON判断 %hfl信文%$
+                hfl信表:%hfl信文%
+            如果尾
+        如果尾
+        hfl取:$读配置 %配置文件% %hfl节%.启用 false$
+        hfl密:$读配置 %配置文件% %hfl节%.密钥$
+        如果:%hfl密%==
+            hfl取:false
+        如果尾
+        hfl变:false
+        hfl次:0
+        hfl键表:$JSON全部键 %hfl表%$
+        hfl键长:$JSON长度 %hfl键表%$
+        hfl键上:$计算 %hfl键长%$
+        hfl友列:[]
+        循环:hflj=%hfl键上%
+            hfl友:$JSON解析 %hfl键表% %hflj%$
+            hfl启:$hflQ.好友启用 %hfl表% %hfl友%$
+            hfl名:
+            hfl像:
+            hfl试时:
+            hfl有信:$JSON存在 %hfl信表% %hfl友%$
+            如果:%hfl有信%==true
+                hfl名:$JSON解析 %hfl信表% %hfl友% name$
+                hfl像:$JSON解析 %hfl信表% %hfl友% avatar$
+                hfl试时:$JSON解析 %hfl信表% %hfl友% name_try$
+            如果尾
+            hfl可试:true
+            如果:%hfl名%!=&&%hfl像%!=||%hfl取%!=true||%hfl次%>=3
+                hfl可试:false
+            如果尾
+            如果:%hfl强%!=true&&%hfl试时%!=$
+                hfl差:$计算 %hfl今% - %hfl试时%$
+                如果:%hfl差%<60
+                    hfl可试:false
+                如果尾
+            如果尾
+            如果:%hfl可试%==true
+                现:$毫秒时间戳$
+                上:$状态取 好友名刷新::%hfl节%$
+                如果:%上%!=$
+                    差:$计算 %现% - %上%$
+                    如果:%差%<1000
+                        等:$计算 1000 - %差%$
+                        $延迟 %等%$
+                        现:$毫秒时间戳$
+                    如果尾
+                如果尾
+                $状态存 好友名刷新::%hfl节% %现%$
+                hfl次+:1
+                hfl资:$!hflQ.取好友信息 %hfl友%$
+                如果:%报错%==&&%hfl资%!=$
+                    如果:$JSON判断 %hfl资%$
+                        hfl名1:$JSON解析 %hfl资% username$
+                        如果:%hfl名1%!=$
+                            hfl名:$去除左右 %hfl名1%$
+                        如果尾
+                        hfl像1:$JSON解析 %hfl资% avatar$
+                        如果:%hfl像1%!=$
+                            hfl像:%hfl像1%
+                        如果尾
+                    如果尾
+                如果尾
+                hfl项:@{}
+                如果:$JSON存在 %hfl信表% %hfl友%$
+                    hfl项:$JSON解析 %hfl信表% %hfl友%$
+                如果尾
+                如果:%hfl名%!=$
+                    hfl项.name:%hfl名%
+                如果尾
+                如果:%hfl像%!=$
+                    hfl项.avatar:%hfl像%
+                如果尾
+                hfl项.name_try:%hfl今%
+                hfl项.ts:%hfl今%
+                hfl信表:$JSON设置 %hfl信表% %hfl友% %hfl项%$
+                hfl变:true
+            如果尾
+            hfl友列+:@QQ好友项{
+                id::%hfl友%
+                enabled:%hfl启%
+                name::%hfl名%
+                avatar::%hfl像%
+            }
+        结束
+        如果:%hfl变%==true
+            $写文件 %hfl信路% %hfl信表%$
+        如果尾
+        hfl默认:true
+        hfl默认原:$读配置 %配置文件% %hfl节%.默认好友启用 true$
+        如果:%hfl默认原%==false
+            hfl默认:false
+        如果尾
+        hfl段列+:@QQ好友分组{
+            section::%hfl节%
+            dic::%hfl目%
+            friends:%hfl友列%
+            default_enabled:%hfl默认%
+        }
+    如果尾
+结束
+@QQ好友列表{
+    sections:%hfl段列%
+}
+
+// 面板 qq_friend_toggle：启用 / 关闭账号下的指定好友。
+[函数]好友开关
+hfg数:%接口数据%
+hfg节:$去除左右 %hfg数.section%$
+hfg友:$去除左右 %hfg数.friend%$
+如果:%hfg节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%hfg友%==
+    返回 @QQ面板错误{
+        error::好友不能为空
+    }
+如果尾
+hfg节表:$配置节 %配置文件% QQ$
+hfg长:$JSON长度 %hfg节表%$
+hfg上:$计算 %hfg长%$
+hfg有节:false
+循环:hfgi=%hfg上%
+    hfg名:$JSON解析 %hfg节表% %hfgi%$
+    如果:%hfg名%==%hfg节%
+        hfg有节:true
+    如果尾
+结束
+如果:%hfg有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%hfg节%
+    }
+如果尾
+hfg目:$读配置 %配置文件% %hfg节%.词库$
+如果:%hfg目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+hfgQ:new $QQ协议 %hfg节%$
+hfg表:$hfgQ.好友开关读 %hfg目%$
+hfg有友:$JSON存在 %hfg表% %hfg友%$
+如果:%hfg有友%!=true
+    返回 @QQ面板错误{
+        error::好友不存在：%hfg友%
+    }
+如果尾
+hfg开:false
+如果:%hfg数.enabled%==true
+    hfg开:true
+如果尾
+$hfgQ.好友开关写 %hfg目% %hfg友% %hfg开%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_friend_toggle_all：一键启用 / 关闭账号下的全部好友。
+[函数]好友开关全部
+hfa数:%接口数据%
+hfa节:$去除左右 %hfa数.section%$
+如果:%hfa节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+hfa节表:$配置节 %配置文件% QQ$
+hfa长:$JSON长度 %hfa节表%$
+hfa上:$计算 %hfa长%$
+hfa有节:false
+循环:hfai=%hfa上%
+    hfa名:$JSON解析 %hfa节表% %hfai%$
+    如果:%hfa名%==%hfa节%
+        hfa有节:true
+    如果尾
+结束
+如果:%hfa有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%hfa节%
+    }
+如果尾
+hfa目:$读配置 %配置文件% %hfa节%.词库$
+如果:%hfa目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+hfa开:false
+如果:%hfa数.enabled%==true
+    hfa开:true
+如果尾
+hfaQ:new $QQ协议 %hfa节%$
+$hfaQ.好友开关全写 %hfa目% %hfa开%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_friend_add：手动添加一个好友到账号好友列表（默认启用）。
+[函数]好友添加
+hft数:%接口数据%
+hft节:$去除左右 %hft数.section%$
+hft友:$去除左右 %hft数.friend%$
+如果:%hft节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%hft友%==
+    返回 @QQ面板错误{
+        error::好友不能为空
+    }
+如果尾
+hft节表:$配置节 %配置文件% QQ$
+hft长:$JSON长度 %hft节表%$
+hft上:$计算 %hft长%$
+hft有节:false
+循环:hfti=%hft上%
+    hft名:$JSON解析 %hft节表% %hfti%$
+    如果:%hft名%==%hft节%
+        hft有节:true
+    如果尾
+结束
+如果:%hft有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%hft节%
+    }
+如果尾
+hft目:$读配置 %配置文件% %hft节%.词库$
+如果:%hft目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+hftQ:new $QQ协议 %hft节%$
+hft表:$hftQ.好友开关读 %hft目%$
+hft有友:$JSON存在 %hft表% %hft友%$
+如果:%hft有友%==true
+    返回 @QQ面板错误{
+        error::好友已存在：%hft友%
+    }
+如果尾
+$hftQ.好友开关写 %hft目% %hft友% true$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_friend_del：从账号好友列表移除一个好友。
+[函数]好友删除
+hfr数:%接口数据%
+hfr节:$去除左右 %hfr数.section%$
+hfr友:$去除左右 %hfr数.friend%$
+如果:%hfr节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%hfr友%==
+    返回 @QQ面板错误{
+        error::好友不能为空
+    }
+如果尾
+hfr节表:$配置节 %配置文件% QQ$
+hfr长:$JSON长度 %hfr节表%$
+hfr上:$计算 %hfr长%$
+hfr有节:false
+循环:hfri=%hfr上%
+    hfr名:$JSON解析 %hfr节表% %hfri%$
+    如果:%hfr名%==%hfr节%
+        hfr有节:true
+    如果尾
+结束
+如果:%hfr有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%hfr节%
+    }
+如果尾
+hfr目:$读配置 %配置文件% %hfr节%.词库$
+如果:%hfr目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+hfrQ:new $QQ协议 %hfr节%$
+hfr表:$hfrQ.好友开关读 %hfr目%$
+hfr有友:$JSON存在 %hfr表% %hfr友%$
+如果:%hfr有友%!=true
+    返回 @QQ面板错误{
+        error::好友不存在：%hfr友%
+    }
+如果尾
+$hfrQ.好友开关删 %hfr目% %hfr友%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_friend_default_set：设置新记录好友默认是否启用。
+[函数]好友默认开关
+hfm数:%接口数据%
+hfm节:$去除左右 %hfm数.section%$
+如果:%hfm节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+hfm节表:$配置节 %配置文件% QQ$
+hfm长:$JSON长度 %hfm节表%$
+hfm上:$计算 %hfm长%$
+hfm有节:false
+循环:hfmi=%hfm上%
+    hfm名:$JSON解析 %hfm节表% %hfmi%$
+    如果:%hfm名%==%hfm节%
+        hfm有节:true
+    如果尾
+结束
+如果:%hfm有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%hfm节%
+    }
+如果尾
+hfm开:false
+如果:%hfm数.enabled%==true
+    hfm开:true
+如果尾
+$写配置 %配置文件% %hfm节%.默认好友启用 %hfm开%$
 @QQ面板响应{
     status::ok
 }

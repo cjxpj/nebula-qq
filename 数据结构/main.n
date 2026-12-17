@@ -121,16 +121,34 @@ groups=?
 id=?
 enabled=?
 name=?
-avatar=?
 
 // 群分组：账号节与已记录的群清单。
 [JSON]QQ群分组
 section=?
 dic=?
 groups=?
+default_enabled=?
 
 // 群列表：面板群列表标签页的账号群清单。
 [JSON]QQ群列表
+sections=?
+
+// 好友项：机器人记录到的一个私聊好友及启用状态。
+[JSON]QQ好友项
+id=?
+enabled=?
+name=?
+avatar=?
+
+// 好友分组：账号节与已记录的好友清单。
+[JSON]QQ好友分组
+section=?
+dic=?
+friends=?
+default_enabled=?
+
+// 好友列表：面板好友列表标签页的账号好友清单。
+[JSON]QQ好友列表
 sections=?
 
 // 面板错误：业务校验失败时的统一回执。

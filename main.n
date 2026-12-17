@@ -26,11 +26,19 @@ qq事:new $事件$
     $qq事.监听 qq_funcs %函数@函数列表%$
     $qq事.监听 qq_dic_list %函数@词库列表%$
     $qq事.监听 qq_dic_toggle %函数@词库开关%$
+    $qq事.监听 qq_dic_delete %函数@词库删除%$
     $qq事.监听 qq_group_list %函数@群列表%$
     $qq事.监听 qq_group_toggle %函数@群开关%$
     $qq事.监听 qq_group_toggle_all %函数@群开关全部%$
     $qq事.监听 qq_group_add %函数@群添加%$
     $qq事.监听 qq_group_del %函数@群删除%$
+    $qq事.监听 qq_group_default_set %函数@群默认开关%$
+    $qq事.监听 qq_friend_list %函数@好友列表%$
+    $qq事.监听 qq_friend_toggle %函数@好友开关%$
+    $qq事.监听 qq_friend_toggle_all %函数@好友开关全部%$
+    $qq事.监听 qq_friend_add %函数@好友添加%$
+    $qq事.监听 qq_friend_del %函数@好友删除%$
+    $qq事.监听 qq_friend_default_set %函数@好友默认开关%$
     $qq事.监听 qq_qr_create %函数@扫码创建%$
     $qq事.监听 qq_qr_poll %函数@扫码轮询%$
 $应用账号$
