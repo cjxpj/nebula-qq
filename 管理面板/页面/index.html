@@ -9,7 +9,6 @@
   @keyframes floatB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(52px,-36px,0) scale(1.1)}}
   @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
   @keyframes pop{0%{opacity:0;transform:scale(.86)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
-  @keyframes glow{0%,100%{box-shadow:0 10px 22px -10px #12b7f5}50%{box-shadow:0 14px 30px -8px #4f7cff}}
   @keyframes toastIn{from{opacity:0;transform:translate(-50%,-14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
   @keyframes maskIn{from{opacity:0}to{opacity:1}}
   @keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -17,9 +16,6 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   .shell{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;gap:16px;animation:rise .4s cubic-bezier(.22,1,.36,1) both}
   .head{display:flex;align-items:center;gap:12px;padding:2px 2px 0;flex-wrap:wrap}
-  .logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#12b7f5,#4f7cff);animation:pop .5s .05s cubic-bezier(.22,1.4,.36,1) both,glow 3.6s 1s ease-in-out infinite}
-  .head-text h3{margin:0;font-size:17px;font-weight:650;letter-spacing:.2px}
-  .head-text p{margin:1px 0 0;font-size:12px;color:var(--nb-muted)}
   .tools{margin-left:auto;display:flex;align-items:center;gap:10px}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border:0;border-radius:9px;background:var(--nb-fill);color:var(--nb-fg);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap;position:relative;overflow:hidden;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s,background .2s,opacity .2s}
   .btn:hover:not(:disabled){transform:translateY(-1px);background:var(--nb-border);box-shadow:0 8px 18px -12px rgba(0,0,0,.35)}
@@ -35,6 +31,24 @@
   .btn .ico{width:14px;height:14px;transition:transform .3s}
   .btn.loading .ico{animation:spin .8s linear infinite}
   .list{flex:1;display:flex;flex-wrap:wrap;gap:14px;align-content:flex-start}
+  .tabs{display:flex;gap:4px;padding:4px;border-radius:11px;background:var(--nb-fill)}
+  .tab{padding:7px 16px;border:0;border-radius:8px;background:transparent;color:var(--nb-muted);font:inherit;font-weight:500;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+  .tab:hover{color:var(--nb-fg)}
+  .tab.active{background:var(--nb-bg);color:var(--nb-accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+  .dic-wrap{flex:1;display:flex;flex-direction:column;gap:14px}
+  .dic-group{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:14px;background:var(--nb-bg);box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 26px -22px rgba(0,0,0,.25);animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+  .dic-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dic-acc{font-weight:600}
+  .dic-path{font-size:12px;color:var(--nb-muted);font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+  .dic-count{margin-left:auto;font-size:12px;color:var(--nb-muted);padding:2px 9px;border-radius:10px;background:var(--nb-fill)}
+  .dic-items{display:flex;flex-direction:column}
+  .dic-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--nb-border)}
+  .dic-item:first-child{border-top:0}
+  .dic-item.off .dic-name{opacity:.45}
+  .dic-state{font-size:12px;color:var(--nb-success);flex:none}
+  .dic-item.off .dic-state{color:var(--nb-muted)}
+  .dic-name{font-weight:500;word-break:break-all;min-width:0;flex:1}
+  .dic-note{font-size:12px;color:var(--nb-muted);padding:10px 2px 2px}
   .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;padding:48px 0;text-align:center;color:var(--nb-muted);animation:rise .45s .1s both}
   .empty svg{opacity:.45;animation:pop .5s .15s cubic-bezier(.22,1.4,.36,1) both}
   .inst{flex:1 1 340px;min-width:280px;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:14px;background:var(--nb-bg);box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 26px -22px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s,opacity .25s;animation:rise .45s cubic-bezier(.22,1,.36,1) both}
@@ -55,12 +69,18 @@
   .status.on .dot{animation:pulse 1.8s ease-out infinite}
   .ops{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
   .ops .sw{margin-left:auto}
-  .sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-size:13px;width:fit-content}
-  .sw input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;margin:0;padding:0;border:0;border-radius:999px;background:var(--nb-border);position:relative;cursor:pointer;transition:background .25s;outline:none}
-  .sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
-  .sw input:checked{background:var(--nb-accent)}
-  .sw input:checked::after{transform:translateX(18px)}
-  .sw input:focus-visible{box-shadow:0 0 0 3px rgba(64,158,255,.2)}
+  .sw{position:relative;display:inline-flex;cursor:pointer;user-select:none;flex:none}
+  .sw input{position:absolute;opacity:0;width:0;height:0}
+  .track{position:relative;display:block;width:50px;height:24px;border-radius:12px;background:var(--nb-muted);transition:background .25s;cursor:pointer;user-select:none}
+  .thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+  .txt{position:absolute;top:0;line-height:24px;font-size:11px;font-weight:500;color:#fff;transition:opacity .2s}
+  .t-on{left:6px;opacity:0}
+  .t-off{right:5px;opacity:1}
+  .sw input:checked + .track{background:var(--nb-accent)}
+  .sw input:checked + .track .thumb{transform:translateX(26px)}
+  .sw input:checked + .track .t-on{opacity:1}
+  .sw input:checked + .track .t-off{opacity:0}
+  .sw input:focus-visible + .track{box-shadow:0 0 0 3px rgba(64,158,255,.2)}
   .mask{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;z-index:20;padding:24px 12px;overflow:auto}
   .mask.show{display:flex;animation:maskIn .22s ease both}
   .dialog{width:min(720px,100%);background:var(--nb-bg);border-radius:16px;padding:20px 24px;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);animation:popIn .32s cubic-bezier(.22,1.3,.36,1) both}
@@ -87,12 +107,9 @@
 <div class="orb b"></div>
 <div class="shell">
   <div class="head">
-    <div class="logo">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="3.5"/><path d="M12 7V4.5M8.5 12.5h.01M15.5 12.5h.01M9.5 15.8h5"/></svg>
-    </div>
-    <div class="head-text">
-      <h3>QQ 官方机器人</h3>
-      <p>多账号实例与运行状态</p>
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="bots">机器人</button>
+      <button class="tab" type="button" data-tab="dics">词库</button>
     </div>
     <div class="tools">
       <button id="refresh" class="btn" type="button">
@@ -103,6 +120,7 @@
     </div>
   </div>
   <div id="list" class="list"></div>
+  <div id="dicView" class="dic-wrap" style="display:none"></div>
 </div>
 <div id="mask" class="mask">
   <div class="dialog">
@@ -125,10 +143,10 @@
     </div>
     <div class="sec-title">功能开关</div>
     <div class="switches">
-      <label class="sw"><input id="f_debug" type="checkbox"><span>调试打印</span></label>
-      <label class="sw"><input id="f_at" type="checkbox"><span>全量艾特兼容</span></label>
-      <label class="sw"><input id="f_slash" type="checkbox"><span>过滤空格斜杠</span></label>
-      <label class="sw"><input id="f_ws" type="checkbox"><span>WebSocket</span></label>
+      <div class="field"><label>调试打印</label><div class="ctrl"><label class="sw"><input id="f_debug" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+      <div class="field"><label>全量艾特兼容</label><div class="ctrl"><label class="sw"><input id="f_at" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+      <div class="field"><label>过滤空格斜杠</label><div class="ctrl"><label class="sw"><input id="f_slash" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+      <div class="field"><label>WebSocket</label><div class="ctrl"><label class="sw"><input id="f_ws" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
     </div>
     <div class="dialog-foot">
       <button id="cancel" class="btn" type="button">取消</button>
@@ -171,6 +189,10 @@
   let dialogMode = 'edit'
   let editingSection = ''
   let dialogOpen = false
+  let activeTab = 'bots'
+  let dicGroups = []
+  let dicLoading = false
+  let dicLoadFailed = false
   function render() {
     const list = $('list')
     if (loadFailed) {
@@ -201,10 +223,75 @@
           <button class="btn small" data-act="edit">编辑配置</button>
           <button class="btn small" data-act="sandbox">机器人测试</button>
           <button class="btn small danger" data-act="del">删除</button>
-          <label class="sw"><input type="checkbox" data-act="open" ${inst.open ? 'checked' : ''}><span>启用</span></label>
+          <label class="sw"><input type="checkbox" data-act="open" ${inst.open ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
         </div>
       </div>`
     }).join('')
+  }
+  function dicTitle(section) {
+    const inst = instances.find((x) => x.section === section)
+    return inst ? (inst.bot_name || titleOf(inst)) : section
+  }
+  function renderDics() {
+    const box = $('dicView')
+    if (dicLoadFailed) {
+      box.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg><span>词库列表加载失败，请检查后端服务是否正常运行</span></div>'
+      return
+    }
+    if (!dicGroups.length) {
+      box.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/></svg><span>还没有词库文件，先在机器人配置里填写「词库」目录</span></div>'
+      return
+    }
+    box.innerHTML = dicGroups.map((g, gi) => {
+      const files = g.files || []
+      const rows = files.length
+        ? files.map((f, fi) => {
+          const on = f.enabled === true || f.enabled === 'true'
+          const delay = Math.min(gi * 2 + fi, 10) * 35 + 40
+          return `<div class="dic-item ${on ? '' : 'off'}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
+            <span class="dic-name" title="${esc(f.name)}">${esc(f.name)}</span>
+            <span class="dic-state">${on ? '启用' : '关闭'}</span>
+            <label class="sw"><input type="checkbox" data-act="dic" data-section="${esc(g.section)}" data-file="${esc(f.name)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+          </div>`
+        }).join('')
+        : '<div class="dic-note">dic 目录下还没有 .n 词库文件</div>'
+      return `<div class="dic-group" style="animation-delay:${Math.min(gi, 6) * 45}ms">
+        <div class="dic-head">
+          <span class="dic-acc">${esc(dicTitle(g.section))}</span>
+          <span class="dic-path">${esc(g.dic || '')}</span>
+          <span class="dic-count">${files.length} 个词库</span>
+        </div>
+        <div class="dic-items">${rows}</div>
+      </div>`
+    }).join('')
+  }
+  async function loadDics() {
+    if (dicLoading) return
+    dicLoading = true
+    $('refresh').classList.add('loading')
+    try {
+      const data = await api({ type: 'qq_dic_list' })
+      dicGroups = Array.isArray(data?.groups) ? data.groups : []
+      dicLoadFailed = false
+      renderDics()
+    } catch (e) {
+      dicLoadFailed = true
+      renderDics()
+      toast('获取词库列表失败：' + (e?.message || e), true)
+    } finally {
+      dicLoading = false
+      $('refresh').classList.remove('loading')
+    }
+  }
+  function switchTab(tab) {
+    activeTab = tab
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab))
+    $('list').style.display = tab === 'bots' ? '' : 'none'
+    $('dicView').style.display = tab === 'dics' ? '' : 'none'
+    $('add').style.display = tab === 'bots' ? '' : 'none'
+    if (tab === 'dics') loadDics()
+    else if (loadFailed) loadConfig()
+    else render()
   }
   function normalize(raw) {
     const c = raw || {}
@@ -243,7 +330,7 @@
     }
   }
   async function refreshStatus() {
-    if (loadFailed || dialogOpen) return
+    if (loadFailed || dialogOpen || activeTab !== 'bots') return
     try {
       const data = await api({ type: 'get_qq_list' })
       const bySection = {}
@@ -424,7 +511,32 @@
     const suffix = max + 1 === 1 ? '' : String(max + 1)
     openDialog('add', { dic: `private/bot/qq${suffix}`, path: `qq${suffix}` })
   }
-  $('refresh').onclick = loadConfig
+  $('dicView').onchange = async (ev) => {
+    const inp = ev.target
+    if (!inp || inp.dataset.act !== 'dic') return
+    const section = inp.dataset.section
+    const file = inp.dataset.file
+    const enabled = inp.checked
+    const prev = !enabled
+    inp.disabled = true
+    try {
+      await api({ type: 'qq_dic_toggle', data: { section, file, enabled } })
+      const group = dicGroups.find((g) => g.section === section)
+      const item = group && (group.files || []).find((f) => f.name === file)
+      if (item) item.enabled = enabled
+      renderDics()
+      toast(`${file} 已${enabled ? '启用' : '关闭'}`)
+    } catch (e) {
+      inp.checked = prev
+      toast('切换失败：' + (e?.message || e), true)
+    } finally {
+      inp.disabled = false
+    }
+  }
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.onclick = () => switchTab(tab.dataset.tab)
+  })
+  $('refresh').onclick = () => { if (activeTab === 'dics') loadDics(); else loadConfig() }
   $('cancel').onclick = closeDialog
   $('confirm').onclick = confirmDialog
   $('mask').onclick = (ev) => { if (ev.target === $('mask')) closeDialog() }

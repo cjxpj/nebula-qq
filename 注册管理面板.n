@@ -119,16 +119,13 @@ S:$创建执行$
     件表+:%件%
 否则
     目:$读配置 %配置文件% QQ.词库$
-    拉:$文件列表 %目%/dic$
+    拉:$Q.启用词库 %目%$
     长2:$JSON长度 %拉%$
     i:0
     条件循环:%i%<%长2%
         条2:$JSON解析 %拉% %i%$
         i+:1
-        尾2:$文件后缀 %条2%$
-        如果:%尾2%==.n
-            件表+:%目%/dic/%条2%
-        如果尾
+        件表+:%目%/dic/%条2%
     结束
 如果尾
 长3:$JSON长度 %件表%$
@@ -220,3 +217,111 @@ i3:0
 如果尾
 P:new $词库函数$
 $P.列表 %词%$
+
+// 面板 qq_dic_list：列出各账号词库目录及 dic 下词库文件与启用状态。
+[函数]词库列表
+kll节表:$配置节 %配置文件% QQ$
+kll长:$JSON长度 %kll节表%$
+kll上:$计算 %kll长%$
+kll组列:[]
+循环:klli=%kll上%
+    kll节:$JSON解析 %kll节表% %klli%$
+    kll目:$读配置 %配置文件% %kll节%.词库$
+    如果:%kll目%!=
+        kllQ:new $QQ协议 %kll节%$
+        kll表:$kllQ.词库开关读 %kll目%$
+        kll件列:[]
+        如果:$存在文件夹 %kll目%/dic$
+            kll拉:$文件列表 %kll目%/dic$
+            遍历:kllj,kll件=%kll拉%
+                kll尾:$文件后缀 %kll件%$
+                如果:%kll尾%==.n
+                    kll启:$kllQ.词库启用 %kll表% %kll件%$
+                    kll件列+:@QQ词库项{
+                        name::%kll件%
+                        enabled:%kll启%
+                    }
+                如果尾
+            结束
+        如果尾
+        kll组列+:@QQ词库分组{
+            section::%kll节%
+            dic::%kll目%
+            files:%kll件列%
+        }
+    如果尾
+结束
+@QQ词库列表{
+    groups:%kll组列%
+}
+
+// 面板 qq_dic_toggle：启用 / 关闭账号词库文件，落盘后运行期即时生效。
+[函数]词库开关
+kgs数:%接口数据%
+kgs节:$去除左右 %kgs数.section%$
+kgs件:$去除左右 %kgs数.file%$
+如果:%kgs节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%kgs件%==
+    返回 @QQ面板错误{
+        error::词库文件不能为空
+    }
+如果尾
+kgs段:$分割 / %kgs件%$
+如果:$JSON长度 %kgs段%$>1
+    返回 @QQ面板错误{
+        error::词库文件名不合法
+    }
+如果尾
+kgs段2:$分割 \ %kgs件%$
+如果:$JSON长度 %kgs段2%$>1
+    返回 @QQ面板错误{
+        error::词库文件名不合法
+    }
+如果尾
+kgs尾:$文件后缀 %kgs件%$
+如果:%kgs尾%!=.n
+    返回 @QQ面板错误{
+        error::只支持切换 .n 词库文件
+    }
+如果尾
+kgs节表:$配置节 %配置文件% QQ$
+kgs长:$JSON长度 %kgs节表%$
+kgs上:$计算 %kgs长%$
+kgs有节:false
+循环:kgsi=%kgs上%
+    kgs名:$JSON解析 %kgs节表% %kgsi%$
+    如果:%kgs名%==%kgs节%
+        kgs有节:true
+    如果尾
+结束
+如果:%kgs有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kgs节%
+    }
+如果尾
+kgs目:$读配置 %配置文件% %kgs节%.词库$
+如果:%kgs目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+kgs路:%kgs目%/dic/%kgs件%
+kgs有:$存在文件 %kgs路%$
+如果:%kgs有%!=true
+    返回 @QQ面板错误{
+        error::词库文件不存在：%kgs件%
+    }
+如果尾
+kgs开:false
+如果:%kgs数.enabled%==true
+    kgs开:true
+如果尾
+kgsQ:new $QQ协议 %kgs节%$
+$kgsQ.词库开关写 %kgs目% %kgs件% %kgs开%$
+@QQ面板响应{
+    status::ok
+}

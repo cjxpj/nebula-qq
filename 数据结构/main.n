@@ -101,6 +101,26 @@ msg_id=?
 messages=?
 instances=?
 
+// 词库项：账号词库 dic 目录下的一个词库文件及启用状态。
+[JSON]QQ词库项
+name=?
+enabled=?
+
+// 词库分组：账号节对应的词库目录与其中的词库文件列表。
+[JSON]QQ词库分组
+section=?
+dic=?
+files=?
+
+// 词库列表：面板词库标签页的账号词库清单。
+[JSON]QQ词库列表
+groups=?
+
+// 面板错误：业务校验失败时的统一回执。
+[JSON]QQ面板错误
+status=文本:error
+error=?
+
 // 表单消息：上传表单附带字段。
 [JSON]QQ表单消息
 content=?
