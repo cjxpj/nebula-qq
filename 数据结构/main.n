@@ -120,6 +120,8 @@ groups=?
 [JSON]QQ群项
 id=?
 enabled=?
+name=?
+avatar=?
 
 // 群分组：账号节与已记录的群清单。
 [JSON]QQ群分组

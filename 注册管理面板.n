@@ -328,11 +328,12 @@ $kgsQ.词库开关写 %kgs目% %kgs件% %kgs开%$
     status::ok
 }
 
-// 面板 qq_group_list：列出各账号已记录的群聊及启用状态。
+// 面板 qq_group_list：列出各账号已记录的群聊、群名头像及启用状态。
 [函数]群列表
 kgl节表:$配置节 %配置文件% QQ$
 kgl长:$JSON长度 %kgl节表%$
 kgl上:$计算 %kgl长%$
+kgl今:$当前时间戳$
 kgl段列:[]
 循环:kgli=%kgl上%
     kgl节:$JSON解析 %kgl节表% %kgli%$
@@ -340,6 +341,21 @@ kgl段列:[]
     如果:%kgl目%!=
         kglQ:new $QQ协议 %kgl节%$
         kgl表:$kglQ.群开关读 %kgl目%$
+        kgl信路:%kgl目%/群信息.json
+        kgl信表:@{}
+        kgl信有:$存在文件 %kgl信路%$
+        如果:%kgl信有%==true
+            kgl信文:$读文件 %kgl信路%$
+            如果:$JSON判断 %kgl信文%$
+                kgl信表:%kgl信文%
+            如果尾
+        如果尾
+        kgl取:$读配置 %配置文件% %kgl节%.启用 false$
+        kgl密:$读配置 %配置文件% %kgl节%.密钥$
+        如果:%kgl密%==
+            kgl取:false
+        如果尾
+        kgl变:false
         kgl键表:$JSON全部键 %kgl表%$
         kgl键长:$JSON长度 %kgl键表%$
         kgl键上:$计算 %kgl键长%$
@@ -347,11 +363,59 @@ kgl段列:[]
         循环:kglj=%kgl键上%
             kgl群:$JSON解析 %kgl键表% %kglj%$
             kgl启:$kglQ.群启用 %kgl表% %kgl群%$
+            kgl名:
+            kgl像:
+            kgl过期:true
+            kgl有信:$JSON存在 %kgl信表% %kgl群%$
+            如果:%kgl有信%==true
+                kgl名:$JSON解析 %kgl信表% %kgl群% name$
+                kgl像:$JSON解析 %kgl信表% %kgl群% avatar$
+                如果:%kgl名%!=
+                    kgl过期:false
+                否则
+                    kgl时:$JSON解析 %kgl信表% %kgl群% ts$
+                    如果:%kgl时%!=
+                        kgl差:$计算 %kgl今% - %kgl时%$
+                        如果:%kgl差%<600
+                            kgl过期:false
+                        如果尾
+                    如果尾
+                如果尾
+            如果尾
+            如果:%kgl过期%==true&&%kgl取%==true
+                kgl资:$!kglQ.取群信息 %kgl群%$
+                如果:%报错%==&&%kgl资%!=
+                    kgl名1:$JSON解析 %kgl资% group_name$
+                    如果:%kgl名1%!=
+                        kgl名:$去除左右 %kgl名1%$
+                    如果尾
+                    kgl像1:$JSON解析 %kgl资% group_avatar$
+                    如果:%kgl像1%==
+                        kgl像1:$JSON解析 %kgl资% avatar$
+                    如果尾
+                    如果:%kgl像1%!=
+                        kgl像:%kgl像1%
+                    如果尾
+                如果尾
+                如果:%kgl名%!=
+                    kgl信表.%kgl群%.name:%kgl名%
+                如果尾
+                如果:%kgl像%!=
+                    kgl信表.%kgl群%.avatar:%kgl像%
+                如果尾
+                kgl信表.%kgl群%.ts:%kgl今%
+                kgl变:true
+            如果尾
             kgl群列+:@QQ群项{
                 id::%kgl群%
                 enabled:%kgl启%
+                name::%kgl名%
+                avatar::%kgl像%
             }
         结束
+        如果:%kgl变%==true
+            $写文件 %kgl信路% %kgl信表%$
+        如果尾
         kgl段列+:@QQ群分组{
             section::%kgl节%
             dic::%kgl目%
@@ -452,6 +516,104 @@ kga开:false
 如果尾
 kgaQ:new $QQ协议 %kga节%$
 $kgaQ.群开关全写 %kga目% %kga开%$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_group_add：手动添加一个群到账号群列表（默认启用）。
+[函数]群添加
+kgd数:%接口数据%
+kgd节:$去除左右 %kgd数.section%$
+kgd群:$去除左右 %kgd数.group%$
+如果:%kgd节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%kgd群%==
+    返回 @QQ面板错误{
+        error::群号不能为空
+    }
+如果尾
+kgd节表:$配置节 %配置文件% QQ$
+kgd长:$JSON长度 %kgd节表%$
+kgd上:$计算 %kgd长%$
+kgd有节:false
+循环:kgdi=%kgd上%
+    kgd名:$JSON解析 %kgd节表% %kgdi%$
+    如果:%kgd名%==%kgd节%
+        kgd有节:true
+    如果尾
+结束
+如果:%kgd有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kgd节%
+    }
+如果尾
+kgd目:$读配置 %配置文件% %kgd节%.词库$
+如果:%kgd目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+kgdQ:new $QQ协议 %kgd节%$
+kgd表:$kgdQ.群开关读 %kgd目%$
+kgd有群:$JSON存在 %kgd表% %kgd群%$
+如果:%kgd有群%==true
+    返回 @QQ面板错误{
+        error::群已存在：%kgd群%
+    }
+如果尾
+$kgdQ.群开关写 %kgd目% %kgd群% true$
+@QQ面板响应{
+    status::ok
+}
+
+// 面板 qq_group_del：从账号群列表移除一个群。
+[函数]群删除
+kdd数:%接口数据%
+kdd节:$去除左右 %kdd数.section%$
+kdd群:$去除左右 %kdd数.group%$
+如果:%kdd节%==
+    返回 @QQ面板错误{
+        error::账号不能为空
+    }
+如果尾
+如果:%kdd群%==
+    返回 @QQ面板错误{
+        error::群号不能为空
+    }
+如果尾
+kdd节表:$配置节 %配置文件% QQ$
+kdd长:$JSON长度 %kdd节表%$
+kdd上:$计算 %kdd长%$
+kdd有节:false
+循环:kddi=%kdd上%
+    kdd名:$JSON解析 %kdd节表% %kddi%$
+    如果:%kdd名%==%kdd节%
+        kdd有节:true
+    如果尾
+结束
+如果:%kdd有节%!=true
+    返回 @QQ面板错误{
+        error::账号不存在：%kdd节%
+    }
+如果尾
+kdd目:$读配置 %配置文件% %kdd节%.词库$
+如果:%kdd目%==
+    返回 @QQ面板错误{
+        error::账号未配置词库目录
+    }
+如果尾
+kddQ:new $QQ协议 %kdd节%$
+kdd表:$kddQ.群开关读 %kdd目%$
+kdd有群:$JSON存在 %kdd表% %kdd群%$
+如果:%kdd有群%!=true
+    返回 @QQ面板错误{
+        error::群不存在：%kdd群%
+    }
+如果尾
+$kddQ.群开关删 %kdd目% %kdd群%$
 @QQ面板响应{
     status::ok
 }
