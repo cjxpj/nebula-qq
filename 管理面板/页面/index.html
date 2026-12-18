@@ -710,7 +710,10 @@
     if (!ok) {
       inst.open = !checked
       render()
+      return
     }
+    if (!checked) inst.connected = false
+    render()
   }
   function resetQrView() {
     const canvas = $('qrCanvas')
@@ -940,6 +943,8 @@
         Object.assign(inst, f)
         const ok = await saveInstance(inst, false)
         if (!ok) return
+        if (!inst.open) inst.connected = false
+        render()
       }
       closeDialog()
     } catch (e) {
