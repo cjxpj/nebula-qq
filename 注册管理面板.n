@@ -214,6 +214,7 @@ i3:0
         last_error::%错%
         last_error_ms:%错时%
     }
+    列+:%果%
 结束
 @QQ面板响应{
     instances:%列%
