@@ -18,11 +18,11 @@
         </button>
         <div id="botSelectMenu" class="bot-select-menu"></div>
       </div>
-      <button id="refresh" class="btn" type="button">
+      <button id="refresh" class="nb-btn" type="button">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
         刷新
       </button>
-      <button id="add" class="btn primary" type="button">添加</button>
+      <button id="add" class="nb-btn nb-btn-primary" type="button">添加</button>
     </div>
   </div>
   <div id="list" class="list"></div>
@@ -31,7 +31,7 @@
   <div id="friendView" class="dic-wrap" style="display:none"></div>
 </div>
 <div id="mask" class="mask">
-  <div class="dialog">
+  <div class="nb-dialog">
     <h3 id="dlgTitle">编辑配置</h3>
     <div id="modeTabs" class="dlg-tabs">
       <button class="dtab active" type="button" data-mode="manual">手动填写</button>
@@ -40,26 +40,26 @@
     <div id="manualPane">
       <div class="sec-title">基础信息</div>
       <div class="grid">
-        <div class="field full"><label>备注名</label><input id="f_remark" type="text" placeholder="可选，留空时显示 APPID，上线后显示机器人名字"></div>
+        <div class="nb-field full"><label>备注名</label><input id="f_remark" type="text" placeholder="可选，留空时显示 APPID，上线后显示机器人名字"></div>
       </div>
       <div class="sec-title">连接配置</div>
       <div class="grid">
-        <div class="field"><label>APPID</label><input id="f_appid" type="text" placeholder="请输入 APPID"></div>
-        <div class="field"><label>密钥</label><input id="f_secret" type="password" placeholder="请输入密钥" autocomplete="off"></div>
-        <div class="field"><label>词库</label><input id="f_dic" type="text" placeholder="例如 private/bot/qq"></div>
-        <div class="field"><label>访问路径</label><input id="f_path" type="text" placeholder="例如 qq-bot"></div>
+        <div class="nb-field"><label>APPID</label><input id="f_appid" type="text" placeholder="请输入 APPID"></div>
+        <div class="nb-field"><label>密钥</label><input id="f_secret" type="password" placeholder="请输入密钥" autocomplete="off"></div>
+        <div class="nb-field"><label>词库</label><input id="f_dic" type="text" placeholder="例如 private/bot/qq"></div>
+        <div class="nb-field"><label>访问路径</label><input id="f_path" type="text" placeholder="例如 qq-bot"></div>
       </div>
       <div class="sec-title">高级设置</div>
       <div class="grid">
-        <div class="field"><label>Robot 变量</label><input id="f_robot" type="text" placeholder="%robot%，union_openid 取不到时使用"></div>
-        <div class="field"><label>监听码</label><input id="f_intents" type="number" placeholder="0 = 自动探测公域/私域"><div class="hint">0 = 自动探测（先公域后私域）；公域默认 1073741825，私域默认 513</div></div>
+        <div class="nb-field"><label>Robot 变量</label><input id="f_robot" type="text" placeholder="%robot%，union_openid 取不到时使用"></div>
+        <div class="nb-field"><label>监听码</label><input id="f_intents" type="number" placeholder="0 = 自动探测公域/私域"><div class="nb-hint">0 = 自动探测（先公域后私域）；公域默认 1073741825，私域默认 513</div></div>
       </div>
       <div class="sec-title">功能开关</div>
       <div class="switches">
-        <div class="field"><label>调试打印</label><div class="ctrl"><label class="sw"><input id="f_debug" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
-        <div class="field"><label>全量艾特兼容</label><div class="ctrl"><label class="sw"><input id="f_at" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
-        <div class="field"><label>过滤空格斜杠</label><div class="ctrl"><label class="sw"><input id="f_slash" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
-        <div class="field"><label>WebSocket</label><div class="ctrl"><label class="sw"><input id="f_ws" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="nb-field"><label>调试打印</label><div class="ctrl"><label class="nb-switch"><input id="f_debug" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="nb-field"><label>全量艾特兼容</label><div class="ctrl"><label class="nb-switch"><input id="f_at" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="nb-field"><label>过滤空格斜杠</label><div class="ctrl"><label class="nb-switch"><input id="f_slash" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
+        <div class="nb-field"><label>WebSocket</label><div class="ctrl"><label class="nb-switch"><input id="f_ws" type="checkbox"><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label></div></div>
       </div>
     </div>
     <div id="qrPane" class="qr-pane" style="display:none">
@@ -69,12 +69,12 @@
       </div>
       <div id="qrStatus" class="qr-status">使用手机 QQ 扫码并确认，确认后自动添加机器人</div>
       <div class="qr-actions">
-        <button id="qrRefresh" class="btn small" type="button">重新获取二维码</button>
+        <button id="qrRefresh" class="nb-btn nb-btn-small" type="button">重新获取二维码</button>
       </div>
     </div>
-    <div class="dialog-foot">
-      <button id="cancel" class="btn" type="button">取消</button>
-      <button id="confirm" class="btn primary" type="button">确定</button>
+    <div class="nb-dialog-foot">
+      <button id="cancel" class="nb-btn" type="button">取消</button>
+      <button id="confirm" class="nb-btn nb-btn-primary" type="button">确定</button>
     </div>
   </div>
 </div>
@@ -82,7 +82,7 @@
   <button class="ctx-item" type="button" data-act="dic-edit">编辑</button>
   <button class="ctx-item danger" type="button" data-act="dic-del">删除</button>
 </div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="nb-toast"></div>
 <script>
 (async function () {
   const nebula = await window.__nebulaReady
@@ -92,7 +92,7 @@
   function toast(msg, isErr) {
     const el = $('toast')
     el.textContent = msg
-    el.className = 'toast' + (isErr ? ' err' : '')
+    el.className = 'nb-toast' + (isErr ? ' err' : '')
     el.style.display = 'block'
     clearTimeout(toastTimer)
     toastTimer = setTimeout(() => { el.style.display = 'none' }, 2500)
@@ -171,10 +171,10 @@
           <span class="status ${connClass(inst)}"><span class="dot"></span>${connText(inst)}</span>
         </div>
         <div class="ops">
-          <button class="btn small" data-act="edit">编辑配置</button>
-          <button class="btn small" data-act="sandbox">机器人测试</button>
-          <button class="btn small danger" data-act="del">删除</button>
-          <label class="sw"><input type="checkbox" data-act="open" ${inst.open ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+          <button class="nb-btn nb-btn-small" data-act="edit">编辑配置</button>
+          <button class="nb-btn nb-btn-small" data-act="sandbox">机器人测试</button>
+          <button class="nb-btn nb-btn-small nb-btn-danger" data-act="del">删除</button>
+          <label class="nb-switch"><input type="checkbox" data-act="open" ${inst.open ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
         </div>
       </div>`
     }).join('')
@@ -231,7 +231,7 @@
         const fullPath = `${String(g.dic || '').replace(/[\\/]+$/, '')}/dic/${f.name}`
         return `<div class="dic-item dic-file dic-row-menu ${on ? '' : 'off'}" data-section="${esc(g.section)}" data-file="${esc(f.name)}" data-path="${esc(fullPath)}" style="animation:rise .35s ${delay}ms cubic-bezier(.22,1,.36,1) both">
           <span class="dic-name" title="右键编辑 / 删除（手机长按）">${esc(f.name)}</span>
-          <label class="sw"><input type="checkbox" data-act="dic" data-section="${esc(g.section)}" data-file="${esc(f.name)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+          <label class="nb-switch"><input type="checkbox" data-act="dic" data-section="${esc(g.section)}" data-file="${esc(f.name)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
         </div>`
       }).join('')
       : '<div class="dic-note">dic 目录下还没有 .n 词库文件</div>'
@@ -306,23 +306,23 @@
             <div class="group-name" title="${esc(name)}">${esc(name)}</div>
             ${sub}
           </div>
-          <button class="btn small danger" type="button" data-act="group-del" data-section="${esc(g.section)}" data-group="${esc(item.id)}">删除</button>
-          <label class="sw"><input type="checkbox" data-act="group" data-section="${esc(g.section)}" data-group="${esc(item.id)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+          <button class="nb-btn nb-btn-small nb-btn-danger" type="button" data-act="group-del" data-section="${esc(g.section)}" data-group="${esc(item.id)}">删除</button>
+          <label class="nb-switch"><input type="checkbox" data-act="group" data-section="${esc(g.section)}" data-group="${esc(item.id)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
         </div>`
       }).join('')
       : '<div class="dic-note">还没有记录到群聊，机器人收到群消息后会自动出现在这里，也可以在上方手动添加</div>'
     box.innerHTML = `<div class="dic-summary">
       <span class="dic-count">${groups.length} 个群</span>
       <span class="dic-actions">
-        <button class="btn small${defaultOn ? ' on' : ''}" type="button" data-act="group-default" data-section="${esc(g.section)}" data-enabled="true">新群默认启用</button>
-        <button class="btn small${defaultOn ? '' : ' on'}" type="button" data-act="group-default" data-section="${esc(g.section)}" data-enabled="false">新群默认关闭</button>
-        <button class="btn small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="true" ${groups.length ? '' : 'disabled'}>一键启用</button>
-        <button class="btn small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="false" ${groups.length ? '' : 'disabled'}>一键关闭</button>
+        <button class="nb-btn nb-btn-small${defaultOn ? ' on' : ''}" type="button" data-act="group-default" data-section="${esc(g.section)}" data-enabled="true">新群默认启用</button>
+        <button class="nb-btn nb-btn-small${defaultOn ? '' : ' on'}" type="button" data-act="group-default" data-section="${esc(g.section)}" data-enabled="false">新群默认关闭</button>
+        <button class="nb-btn nb-btn-small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="true" ${groups.length ? '' : 'disabled'}>一键启用</button>
+        <button class="nb-btn nb-btn-small" type="button" data-act="group-all" data-section="${esc(g.section)}" data-enabled="false" ${groups.length ? '' : 'disabled'}>一键关闭</button>
       </span>
     </div>
     <div class="group-add">
-      <input type="text" class="group-input" placeholder="输入群号（群 OpenID），自定义添加到群列表">
-      <button class="btn small primary" type="button" data-act="group-add" data-section="${esc(g.section)}">添加群</button>
+      <input type="text" class="nb-input group-input" placeholder="输入群号（群 OpenID），自定义添加到群列表">
+      <button class="nb-btn nb-btn-small nb-btn-primary" type="button" data-act="group-add" data-section="${esc(g.section)}">添加群</button>
     </div>` + (groups.length
       ? `<div class="dic-file-list">${rows}</div>`
       : rows)
@@ -395,23 +395,23 @@
             <div class="group-name" title="${esc(name)}">${esc(name)}</div>
             ${sub}
           </div>
-          <button class="btn small danger" type="button" data-act="friend-del" data-section="${esc(g.section)}" data-friend="${esc(item.id)}">删除</button>
-          <label class="sw"><input type="checkbox" data-act="friend" data-section="${esc(g.section)}" data-friend="${esc(item.id)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
+          <button class="nb-btn nb-btn-small nb-btn-danger" type="button" data-act="friend-del" data-section="${esc(g.section)}" data-friend="${esc(item.id)}">删除</button>
+          <label class="nb-switch"><input type="checkbox" data-act="friend" data-section="${esc(g.section)}" data-friend="${esc(item.id)}" ${on ? 'checked' : ''}><span class="track"><span class="thumb"></span><span class="txt t-on">启用</span><span class="txt t-off">关闭</span></span></label>
         </div>`
       }).join('')
       : '<div class="dic-note">还没有记录到好友，机器人收到私聊消息后会自动出现在这里，也可以在上方手动添加</div>'
     box.innerHTML = `<div class="dic-summary">
       <span class="dic-count">${friends.length} 个好友</span>
       <span class="dic-actions">
-        <button class="btn small${defaultOn ? ' on' : ''}" type="button" data-act="friend-default" data-section="${esc(g.section)}" data-enabled="true">新好友默认启用</button>
-        <button class="btn small${defaultOn ? '' : ' on'}" type="button" data-act="friend-default" data-section="${esc(g.section)}" data-enabled="false">新好友默认关闭</button>
-        <button class="btn small" type="button" data-act="friend-all" data-section="${esc(g.section)}" data-enabled="true" ${friends.length ? '' : 'disabled'}>一键启用</button>
-        <button class="btn small" type="button" data-act="friend-all" data-section="${esc(g.section)}" data-enabled="false" ${friends.length ? '' : 'disabled'}>一键关闭</button>
+        <button class="nb-btn nb-btn-small${defaultOn ? ' on' : ''}" type="button" data-act="friend-default" data-section="${esc(g.section)}" data-enabled="true">新好友默认启用</button>
+        <button class="nb-btn nb-btn-small${defaultOn ? '' : ' on'}" type="button" data-act="friend-default" data-section="${esc(g.section)}" data-enabled="false">新好友默认关闭</button>
+        <button class="nb-btn nb-btn-small" type="button" data-act="friend-all" data-section="${esc(g.section)}" data-enabled="true" ${friends.length ? '' : 'disabled'}>一键启用</button>
+        <button class="nb-btn nb-btn-small" type="button" data-act="friend-all" data-section="${esc(g.section)}" data-enabled="false" ${friends.length ? '' : 'disabled'}>一键关闭</button>
       </span>
     </div>
     <div class="group-add">
-      <input type="text" class="friend-input" placeholder="输入好友 OpenID（user_openid），手动添加到好友列表">
-      <button class="btn small primary" type="button" data-act="friend-add" data-section="${esc(g.section)}">添加好友</button>
+      <input type="text" class="nb-input friend-input" placeholder="输入好友 OpenID（user_openid），手动添加到好友列表">
+      <button class="nb-btn nb-btn-small nb-btn-primary" type="button" data-act="friend-add" data-section="${esc(g.section)}">添加好友</button>
     </div>` + (friends.length
       ? `<div class="dic-file-list">${rows}</div>`
       : rows)
