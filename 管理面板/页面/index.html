@@ -52,7 +52,7 @@
       <div class="sec-title">高级设置</div>
       <div class="grid">
         <div class="nb-field"><label>Robot 变量</label><input id="f_robot" type="text" placeholder="%robot%，union_openid 取不到时使用"></div>
-        <div class="nb-field"><label>监听码</label><input id="f_intents" type="number" placeholder="0 = 自动探测公域/私域"><div class="nb-hint">0 = 自动探测（先公域后私域）；公域默认 1073741825，私域默认 513</div></div>
+        <div class="nb-field"><label>监听码</label><input id="f_intents" type="number" placeholder="0 = 自动订阅群/C2C + 交互事件"><div class="nb-hint">0 = 自动（先群/C2C 后公域 / 私域轮换）；默认 100663296 = 33554432（1&lt;&lt;25）+ 67108864（1&lt;&lt;26 交互事件），自定义时需包含 67108864 才能收到按钮回调</div></div>
       </div>
       <div class="sec-title">功能开关</div>
       <div class="switches">
