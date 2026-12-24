@@ -658,6 +658,30 @@ try=错:
 N:new $QQ协议 %节%$
 $.N WS收到 %编% %调试开关% %监听码%$
 
+// 连续鉴权失败的重连等待秒数：每次翻倍，最长 60 秒。
+[函数]重连等待秒 次数
+秒:2
+i:1
+条件循环:%i%<%次数%
+    秒:[%秒%*2]
+    如果:%秒%>60
+        秒:60
+    如果尾
+    i+:1
+结束
+%秒%
+
+// 令牌获取失败后的延迟重连：等待指定秒数后重新启动该账号 WS。
+[函数]延迟重连WS 节 秒
+毫:[%秒%*1000]
+$延迟 %毫%$
+W:$临时读 QQ官方WS/%节%$
+如果:%W%!=
+    返回
+如果尾
+Q:new $QQ协议 %节%$
+忽:$Q.启动WS %节%$
+
 // 断开本账号 WS：从句柄表取连接对象关闭（自动重连随之停止），并立即落离线和上报关闭状态。
 [函数:QQ协议]停止WS 节
 $QQ协议.调试日志 WS 停止 %节%$
@@ -708,7 +732,17 @@ $连接存 在线::%节% 0$
     果:%帧%
 如果尾
 如果:%令%==
-    $QQ协议.记错误 未取到 access_token，请检查账号 APPID / 密钥$
+    次:$连接取 鉴权失败::%QQ协议.节%$
+    如果:%次%==
+        次:0
+    如果尾
+    次+:1
+    $连接存 鉴权失败::%QQ协议.节% %次%$
+    秒:$重连等待秒 %次%$
+    $QQ协议.记错误 未取到access_token，将在%秒%秒后重连$
+    $QQ协议.停止WS %QQ协议.节%$
+    _#:$延迟重连WS %QQ协议.节% %秒%$
+    返回
 如果尾
 模:Identify
 如果:%会%!=
@@ -1119,6 +1153,15 @@ $上下文存 回调词库 %qq当前词库%$
 $上下文存 回调节 %QQ协议.节%$
 $上下文存 回调场景 %场%$
 $上下文存 回调目标 %目%$
+管理:0
+允许主动消息:
+变更前主动消息:
+接收范围:
+变更前接收范围:
+成员角色:
+变更前角色:
+管理员权限:
+权限变更:
 上:%QQ协议.上下文%
 如果:%上%!=
     来源:%上.来源%
@@ -1158,6 +1201,42 @@ $上下文存 回调目标 %目%$
     如3:$JSON存在 %上% 功能ID$
     如果:%如3%==true
         功能ID:%上.功能ID%
+    如果尾
+    如4:$JSON存在 %上% 管理$
+    如果:%如4%==true
+        管理:%上.管理%
+    如果尾
+    如5:$JSON存在 %上% 允许主动消息$
+    如果:%如5%==true
+        允许主动消息:%上.允许主动消息%
+    如果尾
+    如6:$JSON存在 %上% 变更前主动消息$
+    如果:%如6%==true
+        变更前主动消息:%上.变更前主动消息%
+    如果尾
+    如7:$JSON存在 %上% 接收范围$
+    如果:%如7%==true
+        接收范围:%上.接收范围%
+    如果尾
+    如8:$JSON存在 %上% 变更前接收范围$
+    如果:%如8%==true
+        变更前接收范围:%上.变更前接收范围%
+    如果尾
+    如9:$JSON存在 %上% 成员角色$
+    如果:%如9%==true
+        成员角色:%上.成员角色%
+    如果尾
+    如10:$JSON存在 %上% 变更前角色$
+    如果:%如10%==true
+        变更前角色:%上.变更前角色%
+    如果尾
+    如11:$JSON存在 %上% 管理员权限$
+    如果:%如11%==true
+        管理员权限:%上.管理员权限%
+    如果尾
+    如12:$JSON存在 %上% 权限变更$
+    如果:%如12%==true
+        权限变更:%上.权限变更%
     如果尾
 如果尾
 机执:$创建执行 独立$
@@ -1202,6 +1281,15 @@ $机执.设置变量 %机上下文%$
     申请ID::%申请ID%
     申请问题::%申请问题%
     功能ID::%功能ID%
+    管理::%管理%
+    允许主动消息::%允许主动消息%
+    变更前主动消息::%变更前主动消息%
+    接收范围::%接收范围%
+    变更前接收范围::%变更前接收范围%
+    成员角色::%成员角色%
+    变更前角色::%变更前角色%
+    管理员权限::%管理员权限%
+    权限变更::%权限变更%
     qq当前词库::%qq状态.当前词库%
     qq当前节::%qq状态.当前节%
 }
@@ -1235,13 +1323,17 @@ $机执.设置变量 %机附加%$
 如果尾
 操:%事.d.op_member_openid%
 员:%事.d.member_openid%
+如果:%类%==GROUP_BOT_PROACTIVE_MSG_CHANGE||%类%==GROUP_BOT_RECV_SCOPE_CHANGE||%类%==GROUP_BOT_PERMISSION_CHANGE
+    员:%事.d.bot_openid%
+如果尾
 QQ:%员%
 如果:%QQ%==
     QQ:%操%
 如果尾
 昵:%事.d.username%
 模:群事件
-映:{"GROUP_MEMBER_ADD":["群成员加入","群成员进群","成员"],"GROUP_MEMBER_REMOVE":["群成员退出","群成员退群","成员"],"GROUP_ADD_ROBOT":["机器人进群","机器人进群","机器人"],"GROUP_DEL_ROBOT":["机器人退群","机器人退群","机器人"]}
+管理:0
+映:{"GROUP_MEMBER_ADD":["群成员加入","群成员进群","成员"],"GROUP_MEMBER_REMOVE":["群成员退出","群成员退群","成员"],"GROUP_ADD_ROBOT":["机器人进群","机器人进群","机器人"],"GROUP_DEL_ROBOT":["机器人退群","机器人退群","机器人"],"GROUP_BOT_PROACTIVE_MSG_CHANGE":["主动消息开关变更","主动消息开关变更","机器人"],"GROUP_BOT_RECV_SCOPE_CHANGE":["接收范围变更","接收范围变更","机器人"],"GROUP_MEMBER_ROLE_CHANGE":["成员角色变更","成员角色变更","成员"],"GROUP_BOT_PERMISSION_CHANGE":["机器人权限变更","机器人权限变更","机器人"]}
 项:$JSON解析 %映% %类%$
 源:
 签:
@@ -1255,6 +1347,14 @@ QQ:%员%
 如果是:GROUP_JOIN_REQUEST
     源,签:入群申请
     类2:
+如果是:GROUP_MEMBER_ROLE_CHANGE
+    角:%事.d.member_role%
+    匹配:%角%
+    如果是:owner
+        管理:1
+    如果是:admin
+        管理:2
+    结束
 如果是:INTERACTION_CREATE
     互类:%事.d.type%
     如果:%互类%==
@@ -1396,6 +1496,7 @@ QQ协议.上下文:@QQ上下文{
     头像::%头像%
     私聊用户::%私聊用户%
     qq附件:%qq附件%
+    管理:%管理%
 }
 如果:$存在变量 申请理由$
     QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 申请理由 %申请理由%$
@@ -1409,6 +1510,28 @@ QQ协议.上下文:@QQ上下文{
 如果:$存在变量 功能ID$
     QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 功能ID %功能ID%$
 如果尾
+匹配:%类%
+如果是:GROUP_BOT_PROACTIVE_MSG_CHANGE
+    QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 允许主动消息 %事.d.allow_proactive_msg%$
+    QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 变更前主动消息 %事.d.previous_allow_proactive_msg%$
+如果是:GROUP_BOT_RECV_SCOPE_CHANGE
+    QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 接收范围 %事.d.recv_msg_setting%$
+    QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 变更前接收范围 %事.d.previous_recv_msg_setting%$
+如果是:GROUP_MEMBER_ROLE_CHANGE
+    QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 成员角色 %事.d.member_role%$
+    QQ协议.上下文:$JSON设置文本 %QQ协议.上下文% 变更前角色 %事.d.previous_member_role%$
+    权:%事.d.admin_permissions%
+    如果:%权%==
+        权:[]
+    如果尾
+    QQ协议.上下文:$JSON设置 %QQ协议.上下文% 管理员权限 %权%$
+如果是:GROUP_BOT_PERMISSION_CHANGE
+    变:%事.d.changes%
+    如果:%变%==
+        变:[]
+    如果尾
+    QQ协议.上下文:$JSON设置 %QQ协议.上下文% 权限变更 %变%$
+结束
 $QQ协议.遍历 %签% %场% %标% %模%$
 如果:%类%==INTERACTION_CREATE
     回:$QQ协议.交互回执 %事%$
@@ -1512,7 +1635,7 @@ $QQ协议.记事件$
 如果尾
 如果:%可%==true
     类:%帧.t%
-    走:$JSON解析 {"GROUP_MEMBER_ADD":"群事件","GROUP_MEMBER_REMOVE":"群事件","GROUP_ADD_ROBOT":"群事件","GROUP_DEL_ROBOT":"群事件","GROUP_JOIN_REQUEST":"群事件","INTERACTION_CREATE":"群事件","FRIEND_ADD":"好友事件","FRIEND_DEL":"好友事件"} %类%$
+    走:$JSON解析 {"GROUP_MEMBER_ADD":"群事件","GROUP_MEMBER_REMOVE":"群事件","GROUP_ADD_ROBOT":"群事件","GROUP_DEL_ROBOT":"群事件","GROUP_JOIN_REQUEST":"群事件","GROUP_BOT_PROACTIVE_MSG_CHANGE":"群事件","GROUP_BOT_RECV_SCOPE_CHANGE":"群事件","GROUP_MEMBER_ROLE_CHANGE":"群事件","GROUP_BOT_PERMISSION_CHANGE":"群事件","INTERACTION_CREATE":"群事件","FRIEND_ADD":"好友事件","FRIEND_DEL":"好友事件"} %类%$
     如果:%走%==
         走:消息
     如果尾
@@ -1530,6 +1653,7 @@ $QQ协议.记事件$
         昵:
         频:
         私:
+        管理:0
         信:%帧.d.content%
         兼:%节配.全量艾特兼容%
         如果:%兼%==
@@ -1545,6 +1669,13 @@ $QQ协议.记事件$
             号:%帧.d.group_openid%
             QQ:%帧.d.author.member_openid%
             昵:%帧.d.author.username%
+            角:%帧.d.author.member_role%
+            匹配:%角%
+            如果是:owner
+                管理:1
+            如果是:admin
+                管理:2
+            结束
             如果:%斜%==true
                 信:$QQ协议.去斜杠 %信%$
             否则
@@ -1555,6 +1686,13 @@ $QQ协议.记事件$
             号:%帧.d.group_openid%
             QQ:%帧.d.author.member_openid%
             昵:%帧.d.author.username%
+            角:%帧.d.author.member_role%
+            匹配:%角%
+            如果是:owner
+                管理:1
+            如果是:admin
+                管理:2
+            结束
             信:$QQ协议.艾特 %帧% %兼% %信%$
             如果:%兼%==true
                 信:$QQ协议.去提及 %信%$
@@ -1658,6 +1796,7 @@ $QQ协议.记事件$
                 robot_appid::%robot_appid%
                 私聊用户::%私聊用户%
                 qq附件:%qq附件%
+                管理:%管理%
             }
             $QQ协议.遍历 %信% %场% %标% 继承$
 

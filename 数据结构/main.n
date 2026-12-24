@@ -222,14 +222,23 @@ content=?
 key=?
 values=?
 
-// 成员批量操作。
+// 成员批量操作：群成员批量移除。
 [JSON]QQ成员批量
 member_openids=?
-add_to_member_blacklist=?
 
-// 成员限制。
+// 群黑名单操作：op 为 add / del。
+[JSON]QQ黑名单操作
+op=?
+member_openids=?
+
+// 成员限制：群禁言设置。
 [JSON]QQ成员限制
 members=?
+
+// 入群自动审批策略白名单操作：op 为 add / del。
+[JSON]QQ白名单体
+op=?
+whitelist_users=?
 
 // 菜单条目。
 [JSON]QQ菜单条目
@@ -289,6 +298,15 @@ qq当前节=?
 申请ID=?
 申请问题=?
 功能ID=?
+管理=?
+允许主动消息=?
+变更前主动消息=?
+接收范围=?
+变更前接收范围=?
+成员角色=?
+变更前角色=?
+管理员权限=?
+权限变更=?
 
 // 扫码绑定任务请求：向开放平台申请绑定二维码。
 [JSON]QQ扫码密钥

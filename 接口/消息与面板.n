@@ -28,6 +28,7 @@ $引入 @/状态$
     忽:$!QQ官方.请求 DELETE /v2/groups/%群%/messages/%消% %空%$
     返回
 如果尾
+账:$QQ官方.账号AppID %账%$
 启:$QQ官方.已启用 %账%$
 如果:%启%==true
     忽:$!QQ官方.账号请求 %账% DELETE /v2/groups/%群%/messages/%消% %空%$
@@ -62,6 +63,7 @@ $引入 @/状态$
     忽:$!QQ官方.请求 DELETE /v2/users/%用%/messages/%消% %空%$
     返回
 如果尾
+账:$QQ官方.账号AppID %账%$
 启:$QQ官方.已启用 %账%$
 如果:%启%==true
     忽:$!QQ官方.账号请求 %账% DELETE /v2/users/%用%/messages/%消% %空%$
