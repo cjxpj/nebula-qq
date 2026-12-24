@@ -1,6 +1,7 @@
 $引入 @/状态$
 $引入 @/数据结构$
 
+// 取 access_token：缓存未过期直接返回；过期后按账号凭据调用开放平台换取并写回缓存。
 [函数]取令牌 节
 令:$状态取 令牌::%节%$
 到:$状态取 令牌期::%节%$
@@ -14,7 +15,7 @@ $引入 @/数据结构$
 如果尾
 如果:%过%==false
     差:[%到%-%今%]
-        如果:%差%<=0
+    如果:%差%<=0
         过:true
     如果尾
 如果尾
@@ -34,22 +35,39 @@ $引入 @/数据结构$
             密:%节配.密钥%
         如果尾
     如果尾
-    体:@QQ令牌请求{
-        appId::%号%
-        clientSecret::%密%
-    }
-    头:{"Content-Type":"application/json"}
-        果:$访问POST https://bots.qq.com/app/getAppAccessToken %体% %头%$
-        令:%果.access_token%
-    秒:%果.expires_in%
-    如果:%秒%==
-        秒:7000
+    号:$去除左右 %号%$
+    密:$去除左右 %密%$
+    令:
+    如果:%号%==||%密%==
+        $打印 错误：获取 access_token 失败：账号 %节% 的 APPID 或密钥为空$
+    否则
+        体:@QQ令牌请求{
+            appId::%号%
+            clientSecret::%密%
+        }
+        头:{"Content-Type":"application/json"}
+        果:$!访问POST https://api.bot.qq.com/app/getAppAccessToken %体% %头%$
+        // 新官方域名连接失败时回退旧域名；业务错误（HTTP 正常返回错误 JSON）不重复请求。
+        如果:%报错%!=
+            果:$!访问POST https://bots.qq.com/app/getAppAccessToken %体% %头%$
+        如果尾
+        如果:%报错%!=
+            $打印 错误：获取 access_token 失败：%报错.信息%$
+        否则
+            令:%果.access_token%
+            如果:%令%==
+                $打印 错误：获取 access_token 失败：code=%果.code% message=%果.message%$
+            如果尾
+        如果尾
     如果尾
-        $状态存 令牌::%节% %令%$
+    如果:%令%!=
+        秒:%果.expires_in%
+        如果:%秒%==
+            秒:7000
+        如果尾
         保:[%今%+%秒%-60]
-    $状态存 令牌期::%节% %保%$
-如果尾
-如果:%令%==
-    $打印 错误：获取 access_token 失败$
+        $状态存 令牌::%节% %令%$
+        $状态存 令牌期::%节% %保%$
+    如果尾
 如果尾
 %令%
