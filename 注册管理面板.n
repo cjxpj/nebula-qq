@@ -496,8 +496,7 @@ kgl段列:[]
                 kgl可试:false
             如果尾
             如果:%kgl强%!=true&&%kgl试时%!=$
-                kgl差:[%kgl今%-%kgl试时%]
-                如果:%kgl差%<60
+                如果:[%kgl今%-%kgl试时%]<60
                     kgl可试:false
                 如果尾
             如果尾
@@ -849,8 +848,7 @@ hfl段列:[]
                 hfl可试:false
             如果尾
             如果:%hfl强%!=true&&%hfl试时%!=$
-                hfl差:[%hfl今%-%hfl试时%]
-                如果:%hfl差%<60
+                如果:[%hfl今%-%hfl试时%]<60
                     hfl可试:false
                 如果尾
             如果尾
