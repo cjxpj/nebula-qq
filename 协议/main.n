@@ -316,9 +316,13 @@ i:0
 如果尾
 %果%
 
-// 取被引用 / 回复消息正文：<事件> → d.msg_elements 内的被引用内容（无引用返回空）
+// 取被引用 / 回复消息正文：<事件> → 优先取 d.parallel_message.msg_nodes，其次 d.msg_elements（无引用返回空）
 [函数:QQ协议]回复消息 事件
-$QQ协议.元素正文 %事件.d.msg_elements%$
+回:$QQ协议.元素正文 %事件.d.parallel_message.msg_nodes%$
+如果:%回%==
+    回:$QQ协议.元素正文 %事件.d.msg_elements%$
+如果尾
+%回%
 
 
 [函数:QQ协议]净化 源
@@ -1822,6 +1826,7 @@ $QQ协议.记事件$
         私:
         管理:0
         信:%帧.d.content%
+        信:$去除左 %信%$
         兼:%节配.全量艾特兼容%
         如果:%兼%==
             兼:true

@@ -2,7 +2,7 @@
 
 Webhook 回调（ed25519 验签 / op=13 回执）+ 可选 WS 长连接，收到消息后执行账号词库并回复。
 
-- 版本：3.5.44
+- 版本：3.5.46
 - 适配版本：7（引擎词库 API 代次；不一致会提示更新库或引擎）
 - 地址：`github.com/cjxpj/nebula-qq`
 
@@ -60,7 +60,7 @@ QQ:
 %头像%
 %MsgId% %消息ID%          // 当前消息 ID
 %qq附件%                  // 本次消息附件数组 JSON（图片取 url 字段）
-%回复消息%                // 被引用 / 回复的消息正文（message_type=103）
+%回复消息%                // 被引用 / 回复的消息正文（优先 parallel_message.msg_nodes）
 %data% %DATA%             // 来源事件帧的 d 原文 JSON
 ```
 
