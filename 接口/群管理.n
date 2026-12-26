@@ -477,7 +477,7 @@ $QQ官方.群请求 %号% PATCH /v2/groups/join_approval_strategy/%策% %体%$
 如果:%策%==
     返回 策略ID不能为空
 如果尾
-空体:@QQ动态表{}
+空体:{}
 $QQ官方.群请求 %号% POST /v2/groups/join_approval_strategy/%策%/execute %空体%$
 
 // 修改入群自动审批策略白名单：<账号或空> <策略ID> <添加|删除> <号码列表，逗号分隔>

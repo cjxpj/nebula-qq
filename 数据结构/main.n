@@ -339,7 +339,3 @@ status=文本:ok
 state=?
 appid=?
 secret=?
-
-// 动态表：状态 / 临时映射，键在运行期任意扩展。
-[JSON]QQ动态表
-占位=?
