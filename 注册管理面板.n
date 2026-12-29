@@ -70,7 +70,7 @@ $引入 @/数据结构$
         附+:@QQ链接项{
             url::%条%
         }
-    结束
+    结尾
 如果尾
 整:$读配置 %配置文件%$
 如果:%整%==
@@ -150,7 +150,7 @@ S:$创建执行$
         条2:$JSON解析 %拉% %i%$
         i+:1
         件表+:%目%/dic/%条2%
-    结束
+    结尾
 如果尾
 长3:$JSON长度 %件表%$
 i3:0
@@ -164,7 +164,7 @@ i3:0
     如果:%出%!=
         忽:$Q.发送文本 %场% %标% %出%$
     如果尾
-结束
+结尾
 记:$Q.取沙箱$
 // lint-disable-next-line T3-008 执行结束恢复协议对象默认沙箱
 忽:$Q.设置沙箱 false$
@@ -232,7 +232,7 @@ i3:0
         last_error_ms:%错时%
     }
     列+:%果%
-结束
+结尾
 @QQ面板响应{
     instances:%列%
 }
@@ -283,7 +283,7 @@ kll组列:[]
                         enabled:%kll启%
                     }
                 如果尾
-            结束
+            结尾
         如果尾
         kll组列+:@QQ词库分组{
             section::%kll节%
@@ -291,7 +291,7 @@ kll组列:[]
             files:%kll件列%
         }
     如果尾
-结束
+结尾
 @QQ词库列表{
     groups:%kll组列%
 }
@@ -338,7 +338,7 @@ kgs有节:false
     如果:%kgs名%==%kgs节%
         kgs有节:true
     如果尾
-结束
+结尾
 如果:%kgs有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kgs节%
@@ -409,7 +409,7 @@ kds有节:false
     如果:%kds名%==%kds节%
         kds有节:true
     如果尾
-结束
+结尾
 如果:%kds有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kds节%
@@ -540,7 +540,7 @@ kgl段列:[]
                 enabled:%kgl启%
                 name::%kgl名%
             }
-        结束
+        结尾
         如果:%kgl变%==true
             $写文件 %kgl信路% %kgl信表%$
         如果尾
@@ -556,7 +556,7 @@ kgl段列:[]
             default_enabled:%kgl默认%
         }
     如果尾
-结束
+结尾
 @QQ群列表{
     sections:%kgl段列%
 }
@@ -585,7 +585,7 @@ kgg有节:false
     如果:%kgg名%==%kgg节%
         kgg有节:true
     如果尾
-结束
+结尾
 如果:%kgg有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kgg节%
@@ -632,7 +632,7 @@ kga有节:false
     如果:%kga名%==%kga节%
         kga有节:true
     如果尾
-结束
+结尾
 如果:%kga有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kga节%
@@ -678,7 +678,7 @@ kgd有节:false
     如果:%kgd名%==%kgd节%
         kgd有节:true
     如果尾
-结束
+结尾
 如果:%kgd有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kgd节%
@@ -727,7 +727,7 @@ kdd有节:false
     如果:%kdd名%==%kdd节%
         kdd有节:true
     如果尾
-结束
+结尾
 如果:%kdd有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kdd节%
@@ -770,7 +770,7 @@ kgf有节:false
     如果:%kgf名%==%kgf节%
         kgf有节:true
     如果尾
-结束
+结尾
 如果:%kgf有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%kgf节%
@@ -900,7 +900,7 @@ hfl段列:[]
                 name::%hfl名%
                 avatar::%hfl像%
             }
-        结束
+        结尾
         如果:%hfl变%==true
             $写文件 %hfl信路% %hfl信表%$
         如果尾
@@ -916,7 +916,7 @@ hfl段列:[]
             default_enabled:%hfl默认%
         }
     如果尾
-结束
+结尾
 @QQ好友列表{
     sections:%hfl段列%
 }
@@ -945,7 +945,7 @@ hfg有节:false
     如果:%hfg名%==%hfg节%
         hfg有节:true
     如果尾
-结束
+结尾
 如果:%hfg有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%hfg节%
@@ -992,7 +992,7 @@ hfa有节:false
     如果:%hfa名%==%hfa节%
         hfa有节:true
     如果尾
-结束
+结尾
 如果:%hfa有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%hfa节%
@@ -1038,7 +1038,7 @@ hft有节:false
     如果:%hft名%==%hft节%
         hft有节:true
     如果尾
-结束
+结尾
 如果:%hft有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%hft节%
@@ -1087,7 +1087,7 @@ hfr有节:false
     如果:%hfr名%==%hfr节%
         hfr有节:true
     如果尾
-结束
+结尾
 如果:%hfr有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%hfr节%
@@ -1130,7 +1130,7 @@ hfm有节:false
     如果:%hfm名%==%hfm节%
         hfm有节:true
     如果尾
-结束
+结尾
 如果:%hfm有节%!=true
     返回 @QQ面板错误{
         error::账号不存在：%hfm节%
@@ -1258,7 +1258,7 @@ try=qrp解错:
     qrp密hex:$编码 十六进制 %qrp密原%$
     qrp钥原:$B64解码 %qrp键%$
     qrp明:$AES_GCM解密 %qrp钥原% %qrp密hex%$
-结束
+结尾
 如果:%qrp解错%!=
     返回 @QQ面板错误{
         error::解密 QQ 机器人凭证失败：%qrp解错.信息%

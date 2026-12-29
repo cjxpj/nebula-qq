@@ -78,6 +78,16 @@
     </div>
   </div>
 </div>
+<div id="cfMask" class="mask confirm-mask" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="nb-dialog confirm-dialog">
+    <h3 id="cfTitle">删除机器人</h3>
+    <p id="cfText" class="confirm-text"></p>
+    <div class="nb-dialog-foot">
+      <button id="cfCancel" class="nb-btn" type="button">取消</button>
+      <button id="cfOk" class="nb-btn nb-btn-danger" type="button">删除</button>
+    </div>
+  </div>
+</div>
 <div id="dicMenu" class="ctx-menu" style="display:none">
   <button class="ctx-item" type="button" data-act="dic-edit">编辑</button>
   <button class="ctx-item danger" type="button" data-act="dic-del">删除</button>
@@ -741,6 +751,25 @@
     stopQr(true)
     $('mask').classList.remove('show')
   }
+  let confirmResolve = null
+  function openConfirm(title, text, okText) {
+    return new Promise((resolve) => {
+      if (confirmResolve) confirmResolve(false)
+      confirmResolve = resolve
+      $('cfTitle').textContent = title
+      $('cfText').textContent = text
+      $('cfOk').textContent = okText || '确定'
+      $('cfMask').classList.add('show')
+      $('cfCancel').focus()
+    })
+  }
+  function closeConfirm(ok) {
+    if (!confirmResolve) return
+    const resolve = confirmResolve
+    confirmResolve = null
+    $('cfMask').classList.remove('show')
+    resolve(ok)
+  }
   function readDialog() {
     return {
       remark: $('f_remark').value.trim(),
@@ -813,10 +842,12 @@
       if (!dic) return toast('请先填写词库路径', true)
       if (nebula.openSandbox) nebula.openSandbox({ section: inst.section, dic, bot_name: inst.bot_name || inst.remark || '', bot_avatar: inst.bot_avatar || '', remark: inst.remark || '', appid: inst.appid || '' }, 'qq')
     } else if (act === 'del') {
-      if (!confirm(`确定删除「${titleOf(inst)}」？`)) return
+      const ok = await openConfirm('删除机器人', `确定删除「${titleOf(inst)}」？`, '删除')
+      if (!ok) return
       try {
         await api({ type: 'del_qq', data: { section: inst.section } })
-        instances.splice(idx, 1)
+        const i = instances.findIndex((x) => x.section === inst.section)
+        if (i >= 0) instances.splice(i, 1)
         render()
         toast('已删除')
         if (!instances.length) loadConfig()
@@ -1194,6 +1225,14 @@
   $('cancel').onclick = closeDialog
   $('confirm').onclick = confirmDialog
   $('mask').onclick = (ev) => { if (ev.target === $('mask')) closeDialog() }
+  $('cfCancel').onclick = () => closeConfirm(false)
+  $('cfOk').onclick = () => closeConfirm(true)
+  $('cfMask').onclick = (ev) => { if (ev.target === $('cfMask')) closeConfirm(false) }
+  document.addEventListener('keydown', (ev) => {
+    if (!confirmResolve || ev.key !== 'Escape') return
+    ev.preventDefault()
+    closeConfirm(false)
+  })
   await loadConfig()
   setInterval(refreshStatus, 5000)
 })()
